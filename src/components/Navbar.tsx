@@ -12,7 +12,7 @@ gsap.registerPlugin(useGSAP);
 
 const NAV_LINKS = [
   { label: "Home", href: "/" },
-  { label: "Menu", href: "/menu" },
+  { label: "Shop", href: "/menu" },
   { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },
 ];
@@ -195,9 +195,8 @@ export function Navbar() {
                     href={item.href}
                     onClick={() => setMobileOpen(false)}
                     aria-current={isActive ? "page" : undefined}
-                    className={`flex h-10 items-center rounded-full px-5 font-primary text-xl tracking-wide text-primary uppercase ${
-                      isActive ? "bg-secondary" : ""
-                    }`}
+                    className={`flex h-10 items-center rounded-full px-5 font-primary text-xl tracking-wide text-primary uppercase ${isActive ? "bg-secondary" : ""
+                      }`}
                   >
                     {item.label}
                   </Link>

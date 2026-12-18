@@ -1,10 +1,10 @@
 @import "tailwindcss";
 
 :root {
-  --yellow-jasmine: #FFE169;
-  --white-lilac: #FAF5FA;
-  --plum-violet: #D2AAF0;
-  --grape-violet: #3C1955;
+  --yellow-jasmine: oklch(91.20% 0.1423 95.39);
+  --white-lilac: oklch(97.54% 0.0084 325.64);
+  --plum-violet: oklch(79.77% 0.1056 310.13);
+  --grape-violet: oklch(29.76% 0.1063 308.03);
 
   --background: var(--white-lilac);
   --foreground: var(--grape-violet);

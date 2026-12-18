@@ -26,9 +26,9 @@ export interface RippleRevealWaveProps {
 const emptySubscribe = () => () => {};
 
 export function RippleRevealWave({
-  color1 = "#3C1955",
-  color2 = "#D2AAF0",
-  color3 = "#FFE169",
+  color1 = "oklch(29.76% 0.1063 308.03)",
+  color2 = "oklch(79.77% 0.1056 310.13)",
+  color3 = "oklch(91.20% 0.1423 95.39)",
   duration = 0.85,
   staggerOverlap = 0.58,
   ease = "power3.inOut",
