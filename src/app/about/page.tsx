@@ -1,0 +1,11 @@
+export default function AboutPage() {
+  return (
+    <main className="site-grid flex-1 place-items-center py-12">
+      <div className="col-span-4 flex flex-col items-center text-center md:col-span-8 lg:col-span-12">
+        <h1 className="font-primary text-[clamp(3.5rem,10vw,7.5rem)] leading-[0.9] tracking-[-0.02em] text-primary uppercase">
+          About <span className="text-secondary">Sugarmoon</span>
+        </h1>
+      </div>
+    </main>
+  );
+}

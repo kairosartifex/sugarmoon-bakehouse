@@ -1,0 +1,139 @@
+@import "tailwindcss";
+
+:root {
+  --yellow-jasmine: #FFE169;
+  --white-lilac: #FAF5FA;
+  --plum-violet: #D2AAF0;
+  --grape-violet: #3C1955;
+
+  --background: var(--white-lilac);
+  --foreground: var(--grape-violet);
+  --surface: var(--white-lilac);
+  --border: var(--plum-violet);
+  --muted: var(--grape-violet);
+
+  --primary: var(--grape-violet);
+  --primary-light: var(--plum-violet);
+  --primary-dark: var(--grape-violet);
+  --primary-subtle: var(--white-lilac);
+  --secondary: var(--yellow-jasmine);
+}
+
+@theme inline {
+  --color-yellow-jasmine: var(--yellow-jasmine);
+  --color-white-lilac: var(--white-lilac);
+  --color-plum-violet: var(--plum-violet);
+  --color-grape-violet: var(--grape-violet);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-border: var(--border);
+  --color-muted: var(--muted);
+
+  --color-primary: var(--primary);
+  --color-primary-light: var(--primary-light);
+  --color-primary-dark: var(--primary-dark);
+  --color-primary-subtle: var(--primary-subtle);
+  --color-secondary: var(--secondary);
+
+  --font-sans: var(--font-bebas-neue), sans-serif;
+  --font-primary: var(--font-bebas-neue), sans-serif;
+  --font-secondary: var(--font-inter), sans-serif;
+}
+
+@layer components {
+  .site-grid {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    padding-inline: 16px;
+  }
+
+  @media (min-width: 768px) {
+    .site-grid {
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 16px;
+      padding-inline: 32px;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .site-grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 32px;
+      padding-inline: 160px;
+    }
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-bebas-neue), sans-serif;
+  caret-color: var(--primary);
+}
+
+::selection {
+  background: var(--grape-violet);
+  color: var(--white-lilac);
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  @layer base {
+    html,
+    body {
+      cursor: url("/assets/custom_cursor/cursor.svg") 1 1, auto;
+    }
+
+    a,
+    button:not(:disabled),
+    [role="button"]:not([aria-disabled="true"]),
+    summary,
+    label[for],
+    select:not(:disabled),
+    input[type="checkbox"]:not(:disabled),
+    input[type="radio"]:not(:disabled),
+    input[type="submit"]:not(:disabled),
+    input[type="button"]:not(:disabled),
+    input[type="reset"]:not(:disabled) {
+      cursor: url("/assets/custom_cursor/pointer.svg") 11 2, pointer;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="search"],
+    input[type="url"],
+    input[type="tel"],
+    input[type="number"],
+    textarea,
+    [contenteditable="true"] {
+      cursor: text;
+    }
+
+    :disabled,
+    [aria-disabled="true"] {
+      cursor: not-allowed;
+    }
+  }
+
+  .cursor-pointer {
+    cursor: url("/assets/custom_cursor/pointer.svg") 11 2, pointer;
+  }
+
+  .cursor-grab {
+    cursor: url("/assets/custom_cursor/grab.svg") 12 14, grab;
+  }
+
+  .cursor-grab:active,
+  .cursor-grabbing {
+    cursor: url("/assets/custom_cursor/grabbing.svg") 12 14, grabbing;
+  }
+}
