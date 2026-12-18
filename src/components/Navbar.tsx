@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { Menu, X } from "lucide-react";
+import { animateButtonPress } from "@/lib/buttonMotion";
 
 gsap.registerPlugin(useGSAP);
 
@@ -92,19 +93,7 @@ export function Navbar() {
   }, [activeLabel, syncActivePill]);
 
   const handleBagClick = () => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    gsap
-      .timeline()
-      .to(bagBtnRef.current, {
-        scale: 0.92,
-        duration: 0.08,
-        ease: "power2.in",
-      })
-      .to(bagBtnRef.current, {
-        scale: 1,
-        duration: 0.22,
-        ease: "back.out(2)",
-      });
+    animateButtonPress(bagBtnRef.current);
   };
 
   return (
@@ -154,7 +143,10 @@ export function Navbar() {
         <div className="col-span-1 flex items-center md:col-span-2 lg:hidden">
           <button
             type="button"
-            onClick={() => setMobileOpen((prev) => !prev)}
+            onClick={(e) => {
+              animateButtonPress(e.currentTarget);
+              setMobileOpen((prev) => !prev);
+            }}
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
             aria-expanded={mobileOpen}
             className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white-lilac text-primary sm:h-11 sm:w-11"
