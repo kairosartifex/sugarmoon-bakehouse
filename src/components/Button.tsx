@@ -49,7 +49,7 @@ const SIZE_CLASSES: Record<ButtonSize, string> = {
 export function Button({
   variant = "secondary",
   size = "md",
-  delayMs = 360,
+  delayMs = 420,
   className = "",
   children,
   ...props

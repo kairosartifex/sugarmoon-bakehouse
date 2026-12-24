@@ -86,20 +86,12 @@ export function PageTransitionProvider({
       WebkitClipPath: `circle(${maxRadius}px at 50% 0px)`,
     });
     gsap.set(l2, {
-      clipPath: `circle(${maxRadius}px at 50% 0px)`,
-      WebkitClipPath: `circle(${maxRadius}px at 50% 0px)`,
+      clipPath: "circle(0px at 50% 0px)",
+      WebkitClipPath: "circle(0px at 50% 0px)",
     });
 
     const holeObj = { value: 0 };
-    gsap.to(holeObj, {
-      value: maxRadius,
-      duration: 0.72,
-      ease: "power3.inOut",
-      onUpdate: () => {
-        const maskStr = `radial-gradient(circle at 50% 0px, transparent ${holeObj.value}px, #000 ${holeObj.value + 1}px)`;
-        panel.style.maskImage = maskStr;
-        panel.style.webkitMaskImage = maskStr;
-      },
+    const tl = gsap.timeline({
       onComplete: () => {
         setOverlayActive(false);
         setIsTransitioning(false);
@@ -107,6 +99,30 @@ export function PageTransitionProvider({
         pendingPathRef.current = null;
       },
     });
+
+    tl.to(
+      l2,
+      {
+        clipPath: `circle(${maxRadius}px at 50% 0px)`,
+        WebkitClipPath: `circle(${maxRadius}px at 50% 0px)`,
+        duration: 0.72,
+        ease: "power3.inOut",
+      },
+      0.02
+    ).to(
+      holeObj,
+      {
+        value: maxRadius,
+        duration: 0.72,
+        ease: "power3.inOut",
+        onUpdate: () => {
+          const maskStr = `radial-gradient(circle at 50% 0px, transparent ${holeObj.value}px, #000 ${holeObj.value + 1}px)`;
+          panel.style.maskImage = maskStr;
+          panel.style.webkitMaskImage = maskStr;
+        },
+      },
+      "-=0.48"
+    );
   }, []);
 
   // Initial load ripple reveal
@@ -240,37 +256,21 @@ export function PageTransitionProvider({
           }
 
           const maxRadius = getMaxRadius();
-          panel.style.maskImage = "none";
-          panel.style.webkitMaskImage = "none";
+          panel.style.maskImage =
+            "radial-gradient(circle at 50% 0px, transparent 0px, #000 1px)";
+          panel.style.webkitMaskImage =
+            "radial-gradient(circle at 50% 0px, transparent 0px, #000 1px)";
 
-          gsap.set([l1, l2], {
+          gsap.set(l1, {
+            clipPath: `circle(${maxRadius}px at 50% 0px)`,
+            WebkitClipPath: `circle(${maxRadius}px at 50% 0px)`,
+          });
+          gsap.set(l2, {
             clipPath: "circle(0px at 50% 0px)",
             WebkitClipPath: "circle(0px at 50% 0px)",
           });
 
-          const coverTl = gsap.timeline({
-            onComplete: () => {
-              router.push(href);
-            },
-          });
-
-          coverTl
-            .to(l1, {
-              clipPath: `circle(${maxRadius}px at 50% 0px)`,
-              WebkitClipPath: `circle(${maxRadius}px at 50% 0px)`,
-              duration: 0.55,
-              ease: "power3.inOut",
-            })
-            .to(
-              l2,
-              {
-                clipPath: `circle(${maxRadius}px at 50% 0px)`,
-                WebkitClipPath: `circle(${maxRadius}px at 50% 0px)`,
-                duration: 0.55,
-                ease: "power3.inOut",
-              },
-              "-=0.35"
-            );
+          router.push(href);
         });
       }, delayMs);
     },

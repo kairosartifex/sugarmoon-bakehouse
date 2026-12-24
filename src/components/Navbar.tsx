@@ -177,7 +177,6 @@ export function Navbar() {
           <Button
             href="/"
             variant="ghost"
-            delayMs={240}
             className="h-auto whitespace-nowrap px-3 py-1 font-primary text-2xl tracking-wide text-primary uppercase sm:text-3xl lg:text-[28px] xl:text-[40px]"
           >
             Sugarmoon
@@ -217,7 +216,7 @@ export function Navbar() {
                       }
                       closeTimerRef.current = setTimeout(() => {
                         setMobileOpen(false);
-                      }, 320);
+                      }, 480);
                     }}
                     aria-current={isActive ? "page" : undefined}
                     className={isActive ? "" : "bg-plum-violet/20"}
