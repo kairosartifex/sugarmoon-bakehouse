@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { Menu, X } from "lucide-react";
-import { animateButtonPress } from "@/lib/buttonMotion";
+import { Button } from "./Button";
 
 gsap.registerPlugin(useGSAP);
 
@@ -50,7 +50,6 @@ export function Navbar() {
   const activePillRef = useRef<HTMLSpanElement>(null);
   const itemRefs = useRef<Record<string, HTMLLIElement | null>>({});
   const hasMountedPill = useRef(false);
-  const bagBtnRef = useRef<HTMLButtonElement>(null);
 
   const syncActivePill = useCallback((label: string, animate: boolean) => {
     const pill = activePillRef.current;
@@ -91,10 +90,6 @@ export function Navbar() {
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
   }, [activeLabel, syncActivePill]);
-
-  const handleBagClick = () => {
-    animateButtonPress(bagBtnRef.current);
-  };
 
   return (
     <header className="relative z-30 w-full">
@@ -141,22 +136,19 @@ export function Navbar() {
 
         {/* Left: Mobile & Tablet Menu Toggle (4-col mobile / 8-col tablet) */}
         <div className="col-span-1 flex items-center md:col-span-2 lg:hidden">
-          <button
-            type="button"
-            onClick={(e) => {
-              animateButtonPress(e.currentTarget);
-              setMobileOpen((prev) => !prev);
-            }}
+          <Button
+            variant="surface"
+            size="icon"
+            onClick={() => setMobileOpen((prev) => !prev)}
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
             aria-expanded={mobileOpen}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white-lilac text-primary sm:h-11 sm:w-11"
           >
             {mobileOpen ? (
               <X className="h-5 w-5" strokeWidth={1.75} />
             ) : (
               <Menu className="h-5 w-5" strokeWidth={1.75} />
             )}
-          </button>
+          </Button>
         </div>
 
         {/* Center: Brand Wordmark */}
@@ -171,15 +163,9 @@ export function Navbar() {
 
         {/* Right: Circular Solid Bag Icon */}
         <div className="col-span-1 flex items-center justify-end md:col-span-2 lg:col-span-4">
-          <button
-            ref={bagBtnRef}
-            type="button"
-            onClick={handleBagClick}
-            aria-label="Shopping bag"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white-lilac text-primary sm:h-11 sm:w-11"
-          >
+          <Button variant="surface" size="icon" aria-label="Shopping bag">
             <SolidBagIcon className="h-5 w-5 sm:h-6 sm:w-6" />
-          </button>
+          </Button>
         </div>
       </nav>
 
