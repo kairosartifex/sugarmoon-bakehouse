@@ -170,7 +170,13 @@ export function Navbar() {
 
           {/* Right: Desktop Bag Button (1024px+) */}
           <div className="hidden lg:col-span-4 lg:flex lg:items-center lg:justify-end">
-            <Button variant="surface" size="icon" aria-label="Shopping bag">
+            <Button
+              href="/bag"
+              variant={currentPath === "/bag" ? "secondary" : "surface"}
+              size="icon"
+              aria-label="Shopping bag"
+              aria-current={currentPath === "/bag" ? "page" : undefined}
+            >
               <SolidBagIcon className="h-6 w-6" />
             </Button>
           </div>
@@ -242,9 +248,12 @@ export function Navbar() {
             </Button>
 
             <Button
-              variant="surface"
+              href="/bag"
+              variant={currentPath === "/bag" ? "secondary" : "surface"}
               size="icon"
               aria-label="Shopping bag"
+              aria-current={currentPath === "/bag" ? "page" : undefined}
+              onClick={() => setMobileOpen(false)}
               className="pointer-events-auto h-12 w-12 shadow-[2px_8px_12px_oklch(29.76%_0.1063_308.03/0.08)] sm:h-12 sm:w-12"
             >
               <SolidBagIcon className="h-5 w-5 sm:h-6 sm:w-6" />
