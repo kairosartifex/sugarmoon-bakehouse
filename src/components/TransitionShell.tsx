@@ -3,12 +3,14 @@
 import { usePathname } from "next/navigation";
 import { CircleRevealLoader } from "./Preloader";
 import { Navbar } from "./Navbar";
+import { CustomCursor } from "./CustomCursor";
 
 export function TransitionShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
 
   return (
     <div className="flex min-h-dvh w-full flex-col bg-plum-violet text-foreground">
+      <CustomCursor />
       <CircleRevealLoader
         key={pathname}
         color1="oklch(29.76% 0.1063 308.03)"
