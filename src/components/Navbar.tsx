@@ -7,7 +7,6 @@ import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { Menu, X } from "lucide-react";
 import { Button } from "./Button";
-import { animateButtonPress } from "@/lib/buttonMotion";
 
 gsap.registerPlugin(useGSAP);
 
@@ -220,13 +219,15 @@ export function Navbar() {
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-0 z-0 rounded-full bg-white-lilac"
                   />
-                  <Link
+                  <Button
                     href={item.href}
+                    variant="ghost"
+                    size="nav"
                     aria-current={isActive ? "page" : undefined}
-                    className="relative z-20 inline-flex h-10 items-center justify-center rounded-full px-3.5 font-primary text-base tracking-wide text-primary uppercase xl:px-5 xl:text-xl"
+                    className="relative z-20"
                   >
                     {item.label}
-                  </Link>
+                  </Button>
                 </li>
               );
             })}
@@ -282,20 +283,17 @@ export function Navbar() {
               const isActive = activeLabel === item.label;
               return (
                 <li key={item.label} className="mobile-nav-item">
-                  <Link
+                  <Button
                     href={item.href}
+                    variant={isActive ? "secondary" : "ghost"}
+                    size="mobileNav"
                     tabIndex={mobileOpen ? 0 : -1}
-                    onClick={(e) => {
-                      animateButtonPress(e.currentTarget);
-                      setMobileOpen(false);
-                    }}
+                    onClick={() => setMobileOpen(false)}
                     aria-current={isActive ? "page" : undefined}
-                    className={`flex h-12 items-center rounded-full px-5 font-primary text-2xl tracking-wide text-primary uppercase ${
-                      isActive ? "bg-secondary" : "bg-plum-violet/20"
-                    }`}
+                    className={isActive ? "" : "bg-plum-violet/20"}
                   >
-                    <span>{item.label}</span>
-                  </Link>
+                    {item.label}
+                  </Button>
                 </li>
               );
             })}
