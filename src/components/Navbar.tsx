@@ -46,7 +46,7 @@ export function Navbar() {
 
   const currentPath = pendingPath ?? pathname;
   const activeLabel =
-    NAV_LINKS.find((item) => item.href === currentPath)?.label ?? "Home";
+    NAV_LINKS.find((item) => item.href === currentPath)?.label ?? null;
 
   const dockScopeRef = useRef<HTMLDivElement>(null);
   const mobileDrawerRef = useRef<HTMLDivElement>(null);
@@ -172,7 +172,7 @@ export function Navbar() {
           <div className="hidden lg:col-span-4 lg:flex lg:items-center lg:justify-end">
             <Button
               href="/bag"
-              variant={currentPath === "/bag" ? "secondary" : "surface"}
+              variant={currentPath === "/bag" ? "primary" : "surface"}
               size="icon"
               aria-label="Shopping bag"
               aria-current={currentPath === "/bag" ? "page" : undefined}
@@ -249,7 +249,7 @@ export function Navbar() {
 
             <Button
               href="/bag"
-              variant={currentPath === "/bag" ? "secondary" : "surface"}
+              variant={currentPath === "/bag" ? "primary" : "surface"}
               size="icon"
               aria-label="Shopping bag"
               aria-current={currentPath === "/bag" ? "page" : undefined}
