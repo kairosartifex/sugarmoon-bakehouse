@@ -91,7 +91,7 @@ export function PageTransitionProvider({
     const holeObj = { value: 0 };
     gsap.to(holeObj, {
       value: maxRadius,
-      duration: 0.65,
+      duration: 0.72,
       ease: "power3.inOut",
       onUpdate: () => {
         const maskStr = `radial-gradient(circle at 50% 0px, transparent ${holeObj.value}px, #000 ${holeObj.value + 1}px)`;
@@ -254,7 +254,7 @@ export function PageTransitionProvider({
             .to(l1, {
               clipPath: `circle(${maxRadius}px at 50% 0px)`,
               WebkitClipPath: `circle(${maxRadius}px at 50% 0px)`,
-              duration: 0.48,
+              duration: 0.55,
               ease: "power3.inOut",
             })
             .to(
@@ -262,10 +262,10 @@ export function PageTransitionProvider({
               {
                 clipPath: `circle(${maxRadius}px at 50% 0px)`,
                 WebkitClipPath: `circle(${maxRadius}px at 50% 0px)`,
-                duration: 0.48,
+                duration: 0.55,
                 ease: "power3.inOut",
               },
-              "-=0.32"
+              "-=0.35"
             );
         });
       }, delayMs);

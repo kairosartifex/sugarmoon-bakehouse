@@ -49,7 +49,7 @@ const SIZE_CLASSES: Record<ButtonSize, string> = {
 export function Button({
   variant = "secondary",
   size = "md",
-  delayMs = 150,
+  delayMs = 360,
   className = "",
   children,
   ...props
@@ -90,7 +90,6 @@ export function Button({
           onPointerDown?.(e);
         }}
         onPointerUp={(e) => {
-          animateButtonRelease(linkRef.current);
           onPointerUp?.(e);
         }}
         onPointerCancel={(e) => {
@@ -99,6 +98,7 @@ export function Button({
         }}
         onClick={(e) => {
           onClick?.(e);
+          animateButtonPress(linkRef.current);
           if (
             href.startsWith("/") &&
             !e.metaKey &&
@@ -107,9 +107,6 @@ export function Button({
             !e.altKey
           ) {
             e.preventDefault();
-            if (e.detail === 0) {
-              animateButtonPress(linkRef.current);
-            }
             navigate(href, { delayMs });
           }
         }}
@@ -139,7 +136,6 @@ export function Button({
         onPointerDown?.(e);
       }}
       onPointerUp={(e) => {
-        animateButtonRelease(btnRef.current);
         onPointerUp?.(e);
       }}
       onPointerCancel={(e) => {
@@ -147,9 +143,7 @@ export function Button({
         onPointerCancel?.(e);
       }}
       onClick={(e) => {
-        if (e.detail === 0) {
-          animateButtonPress(btnRef.current);
-        }
+        animateButtonPress(btnRef.current);
         onClick?.(e);
       }}
       className={classes}

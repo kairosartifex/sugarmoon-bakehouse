@@ -60,14 +60,13 @@ export function CustomCursor() {
   const visibleRef = useRef(false);
 
   useEffect(() => {
-    const isFinePointer = window.matchMedia(
+    const pointerQuery = window.matchMedia(
       "(hover: hover) and (pointer: fine)"
-    ).matches;
-    const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
+    );
+    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-    if (!isFinePointer || prefersReducedMotion) return;
+    const isAllowed = () => pointerQuery.matches && !motionQuery.matches;
+    if (!isAllowed()) return;
 
     const cursorEl = cursorRef.current;
     if (!cursorEl) return;
@@ -79,7 +78,18 @@ export function CustomCursor() {
 
     let settleTimer: ReturnType<typeof setTimeout> | null = null;
 
+    const hideCursor = () => {
+      visibleRef.current = false;
+      setVisible(false);
+      lastXRef.current = null;
+    };
+
     const onPointerMove = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse" || !isAllowed()) {
+        if (visibleRef.current) hideCursor();
+        return;
+      }
+
       if (!visibleRef.current) {
         visibleRef.current = true;
         setVisible(true);
@@ -102,34 +112,43 @@ export function CustomCursor() {
     };
 
     const onPointerDown = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse" || !isAllowed()) {
+        if (visibleRef.current) hideCursor();
+        return;
+      }
       isPressedRef.current = true;
       setKind(resolveCursorKind(e.target, true));
       gsap.to(cursorEl, { scale: 0.9, duration: 0.12, ease: "power2.out" });
     };
 
     const onPointerUp = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse" || !isAllowed()) return;
       isPressedRef.current = false;
       setKind(resolveCursorKind(e.target, false));
       gsap.to(cursorEl, { scale: 1, duration: 0.45, ease: "elastic.out(1, 0.5)" });
     };
 
-    const onMouseLeave = () => {
-      visibleRef.current = false;
-      setVisible(false);
-      lastXRef.current = null;
+    const onMediaChange = () => {
+      if (!isAllowed()) hideCursor();
     };
 
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     window.addEventListener("pointerdown", onPointerDown, { passive: true });
     window.addEventListener("pointerup", onPointerUp, { passive: true });
-    document.documentElement.addEventListener("mouseleave", onMouseLeave);
+    window.addEventListener("touchstart", hideCursor, { passive: true });
+    document.documentElement.addEventListener("mouseleave", hideCursor);
+    pointerQuery.addEventListener("change", onMediaChange);
+    motionQuery.addEventListener("change", onMediaChange);
 
     return () => {
       if (settleTimer) clearTimeout(settleTimer);
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerdown", onPointerDown);
       window.removeEventListener("pointerup", onPointerUp);
-      document.documentElement.removeEventListener("mouseleave", onMouseLeave);
+      window.removeEventListener("touchstart", hideCursor);
+      document.documentElement.removeEventListener("mouseleave", hideCursor);
+      pointerQuery.removeEventListener("change", onMediaChange);
+      motionQuery.removeEventListener("change", onMediaChange);
     };
   }, []);
 

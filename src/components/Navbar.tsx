@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import gsap from "gsap";
@@ -47,46 +47,9 @@ export function Navbar() {
     NAV_LINKS.find((item) => item.href === pathname)?.label ?? "Home";
 
   const headerRef = useRef<HTMLElement>(null);
-  const navRef = useRef<HTMLElement>(null);
-  const activePillRef = useRef<HTMLSpanElement>(null);
-  const itemRefs = useRef<Record<string, HTMLLIElement | null>>({});
-  const hasMountedPill = useRef(false);
   const mobileDrawerRef = useRef<HTMLDivElement>(null);
   const hasMountedDrawer = useRef(false);
-
-  const syncActivePill = useCallback((label: string, animate: boolean) => {
-    const pill = activePillRef.current;
-    const target = itemRefs.current[label];
-    if (!pill || !target) return;
-
-    const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-
-    const x = target.offsetLeft;
-    const width = target.offsetWidth;
-
-    if (!animate || prefersReducedMotion) {
-      gsap.set(pill, { x, width, opacity: 1 });
-      return;
-    }
-
-    gsap.to(pill, {
-      x,
-      width,
-      opacity: 1,
-      duration: 0.4,
-      ease: "back.out(1.25)",
-    });
-  }, []);
-
-  useGSAP(
-    () => {
-      syncActivePill(activeLabel, hasMountedPill.current);
-      hasMountedPill.current = true;
-    },
-    { scope: navRef, dependencies: [activeLabel] }
-  );
+  const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useGSAP(
     () => {
@@ -97,24 +60,16 @@ export function Navbar() {
         "(prefers-reduced-motion: reduce)"
       ).matches;
 
-      const items = drawer.querySelectorAll<HTMLElement>(".mobile-nav-item");
-
       if (!hasMountedDrawer.current) {
         hasMountedDrawer.current = true;
         gsap.set(drawer, { y: -16, scale: 0.94, opacity: 0 });
-        gsap.set(items, { y: 12, scale: 0.96, opacity: 0 });
         return;
       }
 
-      gsap.killTweensOf([drawer, items]);
+      gsap.killTweensOf(drawer);
 
       if (prefersReducedMotion) {
         gsap.set(drawer, {
-          y: 0,
-          scale: 1,
-          opacity: mobileOpen ? 1 : 0,
-        });
-        gsap.set(items, {
           y: 0,
           scale: 1,
           opacity: mobileOpen ? 1 : 0,
@@ -123,32 +78,14 @@ export function Navbar() {
       }
 
       if (mobileOpen) {
-        const tl = gsap.timeline();
-        tl.to(drawer, {
+        gsap.to(drawer, {
           y: 0,
           scale: 1,
           opacity: 1,
           duration: 0.45,
           ease: "back.out(1.5)",
-        }).to(
-          items,
-          {
-            y: 0,
-            scale: 1,
-            opacity: 1,
-            duration: 0.38,
-            stagger: 0.055,
-            ease: "back.out(1.4)",
-          },
-          "-=0.3"
-        );
-      } else {
-        gsap.to(items, {
-          y: -6,
-          opacity: 0,
-          duration: 0.14,
-          ease: "power2.in",
         });
+      } else {
         gsap.to(drawer, {
           y: -14,
           scale: 0.95,
@@ -162,10 +99,10 @@ export function Navbar() {
   );
 
   useEffect(() => {
-    const handleResize = () => syncActivePill(activeLabel, false);
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, [activeLabel, syncActivePill]);
+    return () => {
+      if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -192,39 +129,21 @@ export function Navbar() {
   return (
     <header ref={headerRef} className="relative z-30 w-full">
       <nav
-        ref={navRef}
         aria-label="Primary Navigation"
         className="site-grid items-center py-5 sm:py-6"
       >
         {/* Left: Desktop Pill Navigation (1024px+) */}
         <div className="hidden lg:col-span-4 lg:flex">
-          <ul className="relative inline-flex items-center">
-            {/* Sliding Active Yellow Jasmine Pill */}
-            <span
-              ref={activePillRef}
-              aria-hidden="true"
-              className="pointer-events-none absolute top-0 left-0 z-10 h-10 rounded-full bg-secondary opacity-0"
-            />
+          <ul className="inline-flex items-center">
             {NAV_LINKS.map((item) => {
               const isActive = activeLabel === item.label;
               return (
-                <li
-                  key={item.label}
-                  ref={(el) => {
-                    itemRefs.current[item.label] = el;
-                  }}
-                  className="relative"
-                >
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 z-0 rounded-full bg-white-lilac"
-                  />
+                <li key={item.label}>
                   <Button
                     href={item.href}
-                    variant="ghost"
+                    variant={isActive ? "secondary" : "surface"}
                     size="nav"
                     aria-current={isActive ? "page" : undefined}
-                    className="relative z-20"
                   >
                     {item.label}
                   </Button>
@@ -282,13 +201,20 @@ export function Navbar() {
             {NAV_LINKS.map((item) => {
               const isActive = activeLabel === item.label;
               return (
-                <li key={item.label} className="mobile-nav-item">
+                <li key={item.label}>
                   <Button
                     href={item.href}
                     variant={isActive ? "secondary" : "ghost"}
                     size="mobileNav"
                     tabIndex={mobileOpen ? 0 : -1}
-                    onClick={() => setMobileOpen(false)}
+                    onClick={() => {
+                      if (closeTimerRef.current) {
+                        clearTimeout(closeTimerRef.current);
+                      }
+                      closeTimerRef.current = setTimeout(() => {
+                        setMobileOpen(false);
+                      }, 320);
+                    }}
                     aria-current={isActive ? "page" : undefined}
                     className={isActive ? "" : "bg-plum-violet/20"}
                   >
