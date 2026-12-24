@@ -59,7 +59,7 @@ export function Button({
   const { navigate, prefetch } = usePageTransition();
 
   const classes =
-    `inline-flex items-center justify-center rounded-full select-none touch-manipulation ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${className}`.trim();
+    `inline-flex items-center justify-center rounded-full select-none touch-manipulation transition-colors duration-300 ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${className}`.trim();
 
   if ("href" in props && props.href !== undefined) {
     const {

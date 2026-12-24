@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { Menu, X } from "lucide-react";
 import { Button } from "./Button";
+import { usePageTransition } from "./PageTransitionContext";
 
 gsap.registerPlugin(useGSAP);
 
@@ -41,10 +41,12 @@ function SolidBagIcon({ className }: { className?: string }) {
 
 export function Navbar() {
   const pathname = usePathname();
+  const { pendingPath } = usePageTransition();
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  const currentPath = pendingPath ?? pathname;
   const activeLabel =
-    NAV_LINKS.find((item) => item.href === pathname)?.label ?? "Home";
+    NAV_LINKS.find((item) => item.href === currentPath)?.label ?? "Home";
 
   const headerRef = useRef<HTMLElement>(null);
   const mobileDrawerRef = useRef<HTMLDivElement>(null);
@@ -172,12 +174,14 @@ export function Navbar() {
 
         {/* Center: Brand Wordmark */}
         <div className="col-span-2 flex justify-center md:col-span-4 lg:col-span-4">
-          <Link
+          <Button
             href="/"
-            className="whitespace-nowrap font-primary text-2xl tracking-wide text-primary uppercase sm:text-3xl lg:text-[28px] xl:text-[40px]"
+            variant="ghost"
+            delayMs={240}
+            className="h-auto whitespace-nowrap px-3 py-1 font-primary text-2xl tracking-wide text-primary uppercase sm:text-3xl lg:text-[28px] xl:text-[40px]"
           >
-            Sugarmoon Bakehouse
-          </Link>
+            Sugarmoon
+          </Button>
         </div>
 
         {/* Right: Circular Solid Bag Icon */}

@@ -24,6 +24,7 @@ interface PageTransitionContextValue {
   navigate: (href: string, options?: NavigateOptions) => void;
   prefetch: (href: string) => void;
   isTransitioning: boolean;
+  pendingPath: string | null;
 }
 
 const PageTransitionContext = createContext<PageTransitionContextValue | null>(
@@ -59,6 +60,7 @@ export function PageTransitionProvider({
 
   const [overlayActive, setOverlayActive] = useState(true);
   const [isTransitioning, setIsTransitioning] = useState(false);
+  const [pendingPath, setPendingPath] = useState<string | null>(null);
 
   const overlayRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -101,6 +103,7 @@ export function PageTransitionProvider({
       onComplete: () => {
         setOverlayActive(false);
         setIsTransitioning(false);
+        setPendingPath(null);
         pendingPathRef.current = null;
       },
     });
@@ -218,6 +221,7 @@ export function PageTransitionProvider({
 
       router.prefetch(href);
       setIsTransitioning(true);
+      setPendingPath(href);
 
       const delayMs = options?.delayMs ?? 150;
       if (delayTimerRef.current) clearTimeout(delayTimerRef.current);
@@ -275,7 +279,7 @@ export function PageTransitionProvider({
 
   return (
     <PageTransitionContext.Provider
-      value={{ navigate, prefetch, isTransitioning }}
+      value={{ navigate, prefetch, isTransitioning, pendingPath }}
     >
       {children}
       {mounted &&
