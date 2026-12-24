@@ -10,7 +10,7 @@ export function TransitionShell({ children }: { children: React.ReactNode }) {
       <div className="flex min-h-dvh w-full flex-col bg-plum-violet text-foreground">
         <CustomCursor />
         <Navbar />
-        <div className="flex flex-1 flex-col">{children}</div>
+        <div className="flex flex-1 flex-col pb-24 lg:pb-0">{children}</div>
       </div>
     </PageTransitionProvider>
   );
