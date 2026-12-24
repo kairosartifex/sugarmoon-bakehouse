@@ -224,15 +224,15 @@ export function Navbar() {
             </div>
           </div>
 
-          {/* Bottom Floating Pill Dock */}
-          <div className="pointer-events-auto col-span-4 flex items-center justify-between rounded-full bg-white-lilac p-1.5 shadow-[2px_8px_12px_oklch(29.76%_0.1063_308.03/0.08)] md:col-span-6 md:col-start-2 md:p-2">
+          {/* Bottom Floating Circular Menu & Bag Buttons */}
+          <div className="col-span-4 flex items-center justify-between md:col-span-8">
             <Button
-              variant="ghost"
+              variant="surface"
               size="icon"
               onClick={() => setMobileOpen((prev) => !prev)}
               aria-label={mobileOpen ? "Close menu" : "Open menu"}
               aria-expanded={mobileOpen}
-              className="bg-plum-violet/20"
+              className="pointer-events-auto h-12 w-12 shadow-[2px_8px_12px_oklch(29.76%_0.1063_308.03/0.08)] sm:h-12 sm:w-12"
             >
               {mobileOpen ? (
                 <X className="h-5 w-5 sm:h-6 sm:w-6" strokeWidth={2.5} />
@@ -242,24 +242,10 @@ export function Navbar() {
             </Button>
 
             <Button
-              href="/menu"
-              variant={activeLabel === "Menu" ? "secondary" : "ghost"}
-              size="nav"
-              onClick={() => setMobileOpen(false)}
-              className={
-                activeLabel === "Menu"
-                  ? "px-6 text-xl"
-                  : "bg-plum-violet/20 px-6 text-xl"
-              }
-            >
-              Menu
-            </Button>
-
-            <Button
-              variant="ghost"
+              variant="surface"
               size="icon"
               aria-label="Shopping bag"
-              className="bg-plum-violet/20"
+              className="pointer-events-auto h-12 w-12 shadow-[2px_8px_12px_oklch(29.76%_0.1063_308.03/0.08)] sm:h-12 sm:w-12"
             >
               <SolidBagIcon className="h-5 w-5 sm:h-6 sm:w-6" />
             </Button>
