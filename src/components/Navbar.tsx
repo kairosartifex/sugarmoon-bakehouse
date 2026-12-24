@@ -7,12 +7,13 @@ import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { Menu, X } from "lucide-react";
 import { Button } from "./Button";
+import { animateButtonPress } from "@/lib/buttonMotion";
 
 gsap.registerPlugin(useGSAP);
 
 const NAV_LINKS = [
   { label: "Home", href: "/" },
-  { label: "Shop", href: "/menu" },
+  { label: "Menu", href: "/menu" },
   { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },
 ];
@@ -46,10 +47,13 @@ export function Navbar() {
   const activeLabel =
     NAV_LINKS.find((item) => item.href === pathname)?.label ?? "Home";
 
+  const headerRef = useRef<HTMLElement>(null);
   const navRef = useRef<HTMLElement>(null);
   const activePillRef = useRef<HTMLSpanElement>(null);
   const itemRefs = useRef<Record<string, HTMLLIElement | null>>({});
   const hasMountedPill = useRef(false);
+  const mobileDrawerRef = useRef<HTMLDivElement>(null);
+  const hasMountedDrawer = useRef(false);
 
   const syncActivePill = useCallback((label: string, animate: boolean) => {
     const pill = activePillRef.current;
@@ -85,14 +89,109 @@ export function Navbar() {
     { scope: navRef, dependencies: [activeLabel] }
   );
 
+  useGSAP(
+    () => {
+      const drawer = mobileDrawerRef.current;
+      if (!drawer) return;
+
+      const prefersReducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+      ).matches;
+
+      const items = drawer.querySelectorAll<HTMLElement>(".mobile-nav-item");
+
+      if (!hasMountedDrawer.current) {
+        hasMountedDrawer.current = true;
+        gsap.set(drawer, { y: -16, scale: 0.94, opacity: 0 });
+        gsap.set(items, { y: 12, scale: 0.96, opacity: 0 });
+        return;
+      }
+
+      gsap.killTweensOf([drawer, items]);
+
+      if (prefersReducedMotion) {
+        gsap.set(drawer, {
+          y: 0,
+          scale: 1,
+          opacity: mobileOpen ? 1 : 0,
+        });
+        gsap.set(items, {
+          y: 0,
+          scale: 1,
+          opacity: mobileOpen ? 1 : 0,
+        });
+        return;
+      }
+
+      if (mobileOpen) {
+        const tl = gsap.timeline();
+        tl.to(drawer, {
+          y: 0,
+          scale: 1,
+          opacity: 1,
+          duration: 0.45,
+          ease: "back.out(1.5)",
+        }).to(
+          items,
+          {
+            y: 0,
+            scale: 1,
+            opacity: 1,
+            duration: 0.38,
+            stagger: 0.055,
+            ease: "back.out(1.4)",
+          },
+          "-=0.3"
+        );
+      } else {
+        gsap.to(items, {
+          y: -6,
+          opacity: 0,
+          duration: 0.14,
+          ease: "power2.in",
+        });
+        gsap.to(drawer, {
+          y: -14,
+          scale: 0.95,
+          opacity: 0,
+          duration: 0.22,
+          ease: "power2.in",
+        });
+      }
+    },
+    { scope: headerRef, dependencies: [mobileOpen] }
+  );
+
   useEffect(() => {
     const handleResize = () => syncActivePill(activeLabel, false);
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
   }, [activeLabel, syncActivePill]);
 
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileOpen(false);
+    };
+    const handlePointerDown = (e: PointerEvent) => {
+      if (
+        headerRef.current &&
+        e.target instanceof Node &&
+        !headerRef.current.contains(e.target)
+      ) {
+        setMobileOpen(false);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("pointerdown", handlePointerDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("pointerdown", handlePointerDown);
+    };
+  }, [mobileOpen]);
+
   return (
-    <header className="relative z-30 w-full">
+    <header ref={headerRef} className="relative z-30 w-full">
       <nav
         ref={navRef}
         aria-label="Primary Navigation"
@@ -144,9 +243,9 @@ export function Navbar() {
             aria-expanded={mobileOpen}
           >
             {mobileOpen ? (
-              <X className="h-5 w-5" strokeWidth={1.75} />
+              <X className="h-5 w-5 sm:h-6 sm:w-6" strokeWidth={2.5} />
             ) : (
-              <Menu className="h-5 w-5" strokeWidth={1.75} />
+              <Menu className="h-5 w-5 sm:h-6 sm:w-6" strokeWidth={2.5} />
             )}
           </Button>
         </div>
@@ -169,29 +268,40 @@ export function Navbar() {
         </div>
       </nav>
 
-      {/* Mobile & Tablet Dropdown (aligned to site-grid) */}
-      {mobileOpen && (
-        <div className="site-grid border-y border-border bg-white-lilac py-4 lg:hidden">
-          <ul className="col-span-4 flex flex-col gap-1.5 md:col-span-8">
+      {/* Mobile & Tablet Floating Overlay Menu (never pushes hero down) */}
+      <div
+        ref={mobileDrawerRef}
+        aria-hidden={!mobileOpen}
+        className={`site-grid absolute top-full right-0 left-0 z-40 origin-top lg:hidden ${
+          mobileOpen ? "pointer-events-auto" : "pointer-events-none"
+        }`}
+      >
+        <div className="col-span-4 rounded-3xl bg-white-lilac p-3 shadow-[2px_8px_12px_oklch(29.76%_0.1063_308.03/0.08)] md:col-span-8 md:p-4">
+          <ul className="grid grid-cols-1 gap-2 md:grid-cols-2">
             {NAV_LINKS.map((item) => {
               const isActive = activeLabel === item.label;
               return (
-                <li key={item.label}>
+                <li key={item.label} className="mobile-nav-item">
                   <Link
                     href={item.href}
-                    onClick={() => setMobileOpen(false)}
+                    tabIndex={mobileOpen ? 0 : -1}
+                    onClick={(e) => {
+                      animateButtonPress(e.currentTarget);
+                      setMobileOpen(false);
+                    }}
                     aria-current={isActive ? "page" : undefined}
-                    className={`flex h-10 items-center rounded-full px-5 font-primary text-xl tracking-wide text-primary uppercase ${isActive ? "bg-secondary" : ""
-                      }`}
+                    className={`flex h-12 items-center rounded-full px-5 font-primary text-2xl tracking-wide text-primary uppercase ${
+                      isActive ? "bg-secondary" : "bg-plum-violet/20"
+                    }`}
                   >
-                    {item.label}
+                    <span>{item.label}</span>
                   </Link>
                 </li>
               );
             })}
           </ul>
         </div>
-      )}
+      </div>
     </header>
   );
 }
