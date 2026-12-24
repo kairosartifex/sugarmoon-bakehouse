@@ -12,8 +12,7 @@ export function TransitionShell({ children }: { children: React.ReactNode }) {
       <CircleRevealLoader
         key={pathname}
         color1="oklch(29.76% 0.1063 308.03)"
-        color2="oklch(79.77% 0.1056 310.13)"
-        color3="oklch(91.20% 0.1423 95.39)"
+        color2="oklch(91.20% 0.1423 95.39)"
       />
       <Navbar />
       <div className="flex flex-1 flex-col">{children}</div>

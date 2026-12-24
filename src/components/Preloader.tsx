@@ -13,7 +13,6 @@ gsap.registerPlugin(useGSAP);
 export interface RippleRevealWaveProps {
   color1?: string;
   color2?: string;
-  color3?: string;
   duration?: number;
   staggerOverlap?: number;
   ease?: string;
@@ -27,8 +26,7 @@ const emptySubscribe = () => () => {};
 
 export function RippleRevealWave({
   color1 = "oklch(29.76% 0.1063 308.03)",
-  color2 = "oklch(79.77% 0.1056 310.13)",
-  color3 = "oklch(91.20% 0.1423 95.39)",
+  color2 = "oklch(91.20% 0.1423 95.39)",
   duration = 0.85,
   staggerOverlap = 0.58,
   ease = "power3.inOut",
@@ -48,7 +46,6 @@ export function RippleRevealWave({
   const panelRef = useRef<HTMLDivElement>(null);
   const layer1Ref = useRef<HTMLDivElement>(null);
   const layer2Ref = useRef<HTMLDivElement>(null);
-  const layer3Ref = useRef<HTMLDivElement>(null);
   const onCompleteRef = useRef(onComplete);
 
   useEffect(() => {
@@ -62,9 +59,8 @@ export function RippleRevealWave({
       const panel = panelRef.current;
       const l1 = layer1Ref.current;
       const l2 = layer2Ref.current;
-      const l3 = layer3Ref.current;
 
-      if (!panel || !l1 || !l2 || !l3) return;
+      if (!panel || !l1 || !l2) return;
 
       const prefersReducedMotion = window.matchMedia(
         "(prefers-reduced-motion: reduce)"
@@ -85,7 +81,7 @@ export function RippleRevealWave({
         WebkitClipPath: `circle(${maxRadius}px at 50% 0px)`,
       });
 
-      gsap.set([l2, l3], {
+      gsap.set(l2, {
         clipPath: "circle(0px at 50% 0px)",
         WebkitClipPath: "circle(0px at 50% 0px)",
       });
@@ -113,17 +109,6 @@ export function RippleRevealWave({
         0.05
       );
 
-      tl.to(
-        l3,
-        {
-          clipPath: `circle(${maxRadius}px at 50% 0px)`,
-          WebkitClipPath: `circle(${maxRadius}px at 50% 0px)`,
-          duration,
-          ease,
-        },
-        `-=${staggerOverlap}`
-      );
-
       const holeObj = { value: 0 };
       tl.to(
         holeObj,
@@ -142,7 +127,7 @@ export function RippleRevealWave({
     },
     {
       scope: containerRef,
-      dependencies: [mounted, color1, color2, color3, duration, staggerOverlap, ease],
+      dependencies: [mounted, color1, color2, duration, staggerOverlap, ease],
     }
   );
 
@@ -193,17 +178,6 @@ export function RippleRevealWave({
             position: "absolute",
             inset: 0,
             backgroundColor: color2,
-            clipPath: "circle(0px at 50% 0px)",
-            WebkitClipPath: "circle(0px at 50% 0px)",
-            willChange: "clip-path, -webkit-clip-path",
-          }}
-        />
-        <div
-          ref={layer3Ref}
-          style={{
-            position: "absolute",
-            inset: 0,
-            backgroundColor: color3,
             clipPath: "circle(0px at 50% 0px)",
             WebkitClipPath: "circle(0px at 50% 0px)",
             willChange: "clip-path, -webkit-clip-path",
