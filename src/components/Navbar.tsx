@@ -131,7 +131,7 @@ export function Navbar() {
   return (
     <>
       {/* Top Header: Brand only on Mobile/Tablet, Full 3-zone Nav on Desktop */}
-      <header className="pointer-events-none fixed top-0 right-0 left-0 z-30 w-full">
+      <header className="pointer-events-none fixed top-0 right-0 left-0 z-50 w-full">
         <nav
           aria-label="Primary Navigation"
           className="site-grid items-center py-5 sm:py-6"
