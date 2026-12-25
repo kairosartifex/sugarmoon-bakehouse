@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
-import { animateButtonRelease, animateButtonSquash } from "@/lib/buttonMotion";
 
 type CursorKind = "default" | "pointer" | "grab" | "grabbing";
 
@@ -56,7 +55,6 @@ export function CustomCursor() {
   const [visible, setVisible] = useState(false);
 
   const cursorRef = useRef<HTMLDivElement>(null);
-  const imgRef = useRef<HTMLImageElement>(null);
   const lastXRef = useRef<number | null>(null);
   const isPressedRef = useRef(false);
   const visibleRef = useRef(false);
@@ -120,14 +118,14 @@ export function CustomCursor() {
       }
       isPressedRef.current = true;
       setKind(resolveCursorKind(e.target, true));
-      animateButtonSquash(imgRef.current);
+      gsap.to(cursorEl, { scale: 0.9, duration: 0.12, ease: "power2.out" });
     };
 
     const onPointerUp = (e: PointerEvent) => {
       if (e.pointerType !== "mouse" || !isAllowed()) return;
       isPressedRef.current = false;
       setKind(resolveCursorKind(e.target, false));
-      animateButtonRelease(imgRef.current);
+      gsap.to(cursorEl, { scale: 1, duration: 0.45, ease: "elastic.out(1, 0.5)" });
     };
 
     const onMediaChange = () => {
@@ -165,17 +163,17 @@ export function CustomCursor() {
         opacity: visible ? 1 : 0,
       }}
     >
-      <div style={{ transform: `translate(${cfg.offsetX}px, ${cfg.offsetY}px)` }}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          ref={imgRef}
-          src={cfg.src}
-          alt=""
-          width={cfg.width}
-          height={cfg.height}
-          draggable={false}
-        />
-      </div>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={cfg.src}
+        alt=""
+        width={cfg.width}
+        height={cfg.height}
+        draggable={false}
+        style={{
+          transform: `translate(${cfg.offsetX}px, ${cfg.offsetY}px)`,
+        }}
+      />
     </div>
   );
 }
