@@ -8,27 +8,82 @@ import { useGSAP } from "@gsap/react";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
-function buildPeriodicWavePath(periods: number, totalWidth = 2880, height = 160, invert = false) {
-  const halfStep = totalWidth / (periods * 2);
-  const midY = height / 2;
-  const segments: string[] = [`M0,${midY}`];
+interface WavePoint {
+  x: number;
+  y: number;
+}
 
-  for (let i = 0; i < periods * 2; i++) {
-    const x1 = i * halfStep;
-    const x2 = (i + 1) * halfStep;
-    const isCrest = invert ? i % 2 === 1 : i % 2 === 0;
-    const ctrlY = isCrest ? 4 : height - 4;
-    segments.push(
-      `C${x1 + halfStep * 0.28},${ctrlY} ${x2 - halfStep * 0.28},${ctrlY} ${x2},${midY}`
-    );
+const BASE_ORGANIC_POINTS: WavePoint[] = [
+  { x: 0, y: 78 },
+  { x: 140, y: 18 }, // big tall crest
+  { x: 310, y: 112 }, // medium trough
+  { x: 440, y: 52 }, // small ripple crest
+  { x: 590, y: 142 }, // deep wide trough
+  { x: 790, y: 24 }, // broad sweeping crest
+  { x: 960, y: 96 }, // shallow small trough
+  { x: 1080, y: 38 }, // medium-tall crest
+  { x: 1260, y: 134 }, // deep trough
+];
+
+function buildOrganicWavePath(
+  points: WavePoint[],
+  periodWidth = 1440,
+  height = 160,
+  invert = false
+) {
+  const n = points.length;
+  const mapped = points.map((p) => ({
+    x: p.x,
+    y: invert ? height - p.y : p.y,
+  }));
+
+  // Repeat pattern twice (0..2880) for seamless scroll scrubbing
+  const extended: WavePoint[] = [];
+  for (let rep = 0; rep < 2; rep++) {
+    for (let i = 0; i < n; i++) {
+      extended.push({
+        x: mapped[i].x + rep * periodWidth,
+        y: mapped[i].y,
+      });
+    }
+  }
+  extended.push({ x: periodWidth * 2, y: mapped[0].y });
+
+  const totalPts = extended.length;
+  const clampY = (y: number) => Math.max(2, Math.min(height - 2, y));
+
+  const getTangent = (idx: number) => {
+    const prev = idx === 0
+      ? { x: mapped[n - 1].x - periodWidth, y: mapped[n - 1].y }
+      : extended[idx - 1];
+    const next = idx === totalPts - 1
+      ? { x: periodWidth * 2 + mapped[1].x, y: mapped[1].y }
+      : extended[idx + 1];
+    return {
+      x: (next.x - prev.x) / 6,
+      y: (next.y - prev.y) / 6,
+    };
+  };
+
+  const segments: string[] = [`M${extended[0].x},${extended[0].y}`];
+  for (let i = 0; i < totalPts - 1; i++) {
+    const p0 = extended[i];
+    const p1 = extended[i + 1];
+    const t0 = getTangent(i);
+    const t1 = getTangent(i + 1);
+    const c1x = (p0.x + t0.x).toFixed(1);
+    const c1y = clampY(p0.y + t0.y).toFixed(1);
+    const c2x = (p1.x - t1.x).toFixed(1);
+    const c2y = clampY(p1.y - t1.y).toFixed(1);
+    segments.push(`C${c1x},${c1y} ${c2x},${c2y} ${p1.x},${p1.y}`);
   }
 
-  segments.push(`L${totalWidth},${height + 2} L0,${height + 2} Z`);
+  segments.push(`L${periodWidth * 2},${height + 2} L0,${height + 2} Z`);
   return segments.join(" ");
 }
 
-const TOP_WAVE_PATH = buildPeriodicWavePath(8);
-const BOTTOM_WAVE_PATH = buildPeriodicWavePath(8, 2880, 160, true);
+const TOP_WAVE_PATH = buildOrganicWavePath(BASE_ORGANIC_POINTS, 1440, 160, false);
+const BOTTOM_WAVE_PATH = buildOrganicWavePath(BASE_ORGANIC_POINTS, 1440, 160, true);
 
 const MARQUEE_ROWS = [
   {
