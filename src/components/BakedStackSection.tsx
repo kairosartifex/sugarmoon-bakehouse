@@ -242,7 +242,7 @@ export function BakedStackSection() {
               width={698}
               height={1189}
               sizes="(max-width: 640px) 240px, (max-width: 768px) 290px, (max-width: 1024px) 340px, 420px"
-              className="h-auto w-full select-none drop-shadow-[0_24px_32px_rgba(60,25,85,0.24)]"
+              className="h-auto w-full select-none"
             />
           </div>
         </div>
