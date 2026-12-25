@@ -119,17 +119,17 @@ export function BakedStackSection() {
           ))}
         </div>
 
-        {/* Centered cookie / brownie / brookie stack mascot */}
+        {/* Centered cookie stack */}
         <div
           ref={mascotRef}
           className="relative z-10 mx-auto flex items-center justify-center px-4"
         >
-          <div className="relative w-[240px] transition-transform duration-500 ease-out hover:-rotate-1 hover:scale-[1.03] sm:w-[290px] md:w-[340px] lg:w-[380px] xl:w-[420px]">
+          <div className="relative w-[240px] sm:w-[290px] md:w-[340px] lg:w-[380px] xl:w-[420px]">
             <Image
-              src="/assets/baked-stack/mascot-stack.avif"
-              alt="Sugarmoon Bakehouse stacked chocolate chip cookies, fudgy brownies, and Nutella brookie cup mascot"
-              width={593}
-              height={978}
+              src="/assets/baked-stack/cookie-stack.avif"
+              alt="Sugarmoon Bakehouse stacked chocolate chunk, red velvet, Lotus Biscoff, and cookies and cream cookies"
+              width={698}
+              height={1189}
               sizes="(max-width: 640px) 240px, (max-width: 768px) 290px, (max-width: 1024px) 340px, 420px"
               className="h-auto w-full select-none drop-shadow-[0_24px_32px_rgba(60,25,85,0.24)]"
             />
