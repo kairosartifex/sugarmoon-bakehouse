@@ -118,24 +118,49 @@ export function BakedStackSection() {
       const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (reducedMotion) return;
 
-      const rows = gsap.utils.toArray<HTMLElement>("[data-stack-row]", section);
-      rows.forEach((row, index) => {
-        const dir = index % 2 === 0 ? -1 : 1;
-        gsap.fromTo(
-          row,
-          { xPercent: dir * -4 },
-          {
-            xPercent: dir * 4,
-            ease: "none",
-            scrollTrigger: {
-              trigger: section,
-              start: "top bottom",
-              end: "bottom top",
-              scrub: 0.8,
-            },
-          }
-        );
-      });
+      const isTouchDevice = window.matchMedia("(pointer: coarse)").matches;
+      const waveScrub = isTouchDevice ? true : 0.6;
+
+      if (!isTouchDevice) {
+        const rows = gsap.utils.toArray<HTMLElement>("[data-stack-row]", section);
+        rows.forEach((row, index) => {
+          const dir = index % 2 === 0 ? -1 : 1;
+          gsap.fromTo(
+            row,
+            { xPercent: dir * -4 },
+            {
+              xPercent: dir * 4,
+              ease: "none",
+              force3D: true,
+              scrollTrigger: {
+                trigger: section,
+                start: "top bottom",
+                end: "bottom top",
+                scrub: 0.8,
+              },
+            }
+          );
+        });
+
+        if (mascotRef.current) {
+          gsap.fromTo(
+            mascotRef.current,
+            { y: 28, scale: 0.96 },
+            {
+              y: -18,
+              scale: 1,
+              ease: "none",
+              force3D: true,
+              scrollTrigger: {
+                trigger: section,
+                start: "top bottom",
+                end: "bottom top",
+                scrub: 0.8,
+              },
+            }
+          );
+        }
+      }
 
       if (topWaveRef.current) {
         gsap.fromTo(
@@ -144,11 +169,12 @@ export function BakedStackSection() {
           {
             xPercent: -25,
             ease: "none",
+            force3D: true,
             scrollTrigger: {
               trigger: section,
               start: "top bottom",
               end: "bottom top",
-              scrub: 0.6,
+              scrub: waveScrub,
             },
           }
         );
@@ -161,29 +187,12 @@ export function BakedStackSection() {
           {
             xPercent: 0,
             ease: "none",
+            force3D: true,
             scrollTrigger: {
               trigger: section,
               start: "top bottom",
               end: "bottom top",
-              scrub: 0.6,
-            },
-          }
-        );
-      }
-
-      if (mascotRef.current) {
-        gsap.fromTo(
-          mascotRef.current,
-          { y: 28, scale: 0.96 },
-          {
-            y: -18,
-            scale: 1,
-            ease: "none",
-            scrollTrigger: {
-              trigger: section,
-              start: "top bottom",
-              end: "bottom top",
-              scrub: 0.8,
+              scrub: waveScrub,
             },
           }
         );
@@ -197,7 +206,7 @@ export function BakedStackSection() {
       id="baked-stack"
       ref={sectionRef}
       aria-label="Sugarmoon Bakehouse signature cookie, brownie, and brookie stack"
-      className="relative flex min-h-dvh w-full flex-col justify-between overflow-hidden bg-surface text-primary"
+      className="relative flex min-h-svh w-full flex-col justify-between overflow-x-clip bg-surface text-primary"
     >
       {/* Top wave transitioning from WhySugarmoonSection (#FFE533) into light White Lilac (#FAF5FA) */}
       <div className="relative -mt-px w-full overflow-hidden bg-secondary leading-none">
