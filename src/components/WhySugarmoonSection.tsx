@@ -126,7 +126,7 @@ export function WhySugarmoonSection() {
     <section
       id="why-sugarmoon"
       ref={sectionRef}
-      className="flex min-h-svh w-full flex-col justify-start bg-secondary pt-32 pb-28 text-primary sm:pt-36 lg:pt-28 xl:pb-8"
+      className="flex min-h-dvh w-full flex-col justify-start bg-secondary pt-32 pb-[calc(7rem+env(safe-area-inset-bottom))] text-primary sm:pt-36 lg:pt-28 xl:pb-8"
     >
       <div className="site-grid">
         {/* Top Diamond Capsule + 2-Line Headline (z-20: above right card, below left card) */}
