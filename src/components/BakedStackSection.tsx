@@ -105,8 +105,8 @@ const MARQUEE_ROWS = [
 export function BakedStackSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const mascotRef = useRef<HTMLDivElement>(null);
-  const topWaveRef = useRef<SVGSVGElement>(null);
-  const bottomWaveRef = useRef<SVGSVGElement>(null);
+  const topWaveRef = useRef<HTMLDivElement>(null);
+  const bottomWaveRef = useRef<HTMLDivElement>(null);
 
   useGSAP(
     () => {
@@ -117,47 +117,44 @@ export function BakedStackSection() {
       if (reducedMotion) return;
 
       const isTouchDevice = window.matchMedia("(pointer: coarse)").matches;
-      const waveScrub = isTouchDevice ? true : 0.6;
+      const scrubAmount = isTouchDevice ? 0.25 : 0.7;
 
-      if (!isTouchDevice) {
-        const rows = gsap.utils.toArray<HTMLElement>("[data-stack-row]", section);
-        rows.forEach((row, index) => {
-          const dir = index % 2 === 0 ? -1 : 1;
-          gsap.fromTo(
-            row,
-            { xPercent: dir * -4 },
-            {
-              xPercent: dir * 4,
-              ease: "none",
-              force3D: true,
-              scrollTrigger: {
-                trigger: section,
-                start: "top bottom",
-                end: "bottom top",
-                scrub: 0.8,
-              },
-            }
-          );
-        });
+      const rows = gsap.utils.toArray<HTMLElement>("[data-stack-row]", section);
+      rows.forEach((row, index) => {
+        const dir = index % 2 === 0 ? -1 : 1;
+        gsap.fromTo(
+          row,
+          { xPercent: dir * -5 },
+          {
+            xPercent: dir * 5,
+            ease: "none",
+            force3D: true,
+            scrollTrigger: {
+              trigger: section,
+              start: "top bottom",
+              end: "bottom top",
+              scrub: scrubAmount,
+            },
+          }
+        );
+      });
 
-        if (mascotRef.current) {
-          gsap.fromTo(
-            mascotRef.current,
-            { y: 28, scale: 0.96 },
-            {
-              y: -18,
-              scale: 1,
-              ease: "none",
-              force3D: true,
-              scrollTrigger: {
-                trigger: section,
-                start: "top bottom",
-                end: "bottom top",
-                scrub: 0.8,
-              },
-            }
-          );
-        }
+      if (mascotRef.current) {
+        gsap.fromTo(
+          mascotRef.current,
+          { y: 24 },
+          {
+            y: -16,
+            ease: "none",
+            force3D: true,
+            scrollTrigger: {
+              trigger: section,
+              start: "top bottom",
+              end: "bottom top",
+              scrub: scrubAmount,
+            },
+          }
+        );
       }
 
       if (topWaveRef.current) {
@@ -165,14 +162,14 @@ export function BakedStackSection() {
           topWaveRef.current,
           { xPercent: 0 },
           {
-            xPercent: -25,
+            xPercent: -30,
             ease: "none",
             force3D: true,
             scrollTrigger: {
               trigger: section,
               start: "top bottom",
               end: "bottom top",
-              scrub: waveScrub,
+              scrub: scrubAmount,
             },
           }
         );
@@ -181,7 +178,7 @@ export function BakedStackSection() {
       if (bottomWaveRef.current) {
         gsap.fromTo(
           bottomWaveRef.current,
-          { xPercent: -25 },
+          { xPercent: -30 },
           {
             xPercent: 0,
             ease: "none",
@@ -190,11 +187,13 @@ export function BakedStackSection() {
               trigger: section,
               start: "top bottom",
               end: "bottom top",
-              scrub: waveScrub,
+              scrub: scrubAmount,
             },
           }
         );
       }
+
+      ScrollTrigger.refresh();
     },
     { scope: sectionRef }
   );
@@ -208,15 +207,16 @@ export function BakedStackSection() {
     >
       {/* Top wave transitioning from WhySugarmoonSection (#FFE533) into light White Lilac (#FAF5FA) */}
       <div className="relative -mt-px w-full overflow-hidden bg-secondary leading-none">
-        <svg
-          ref={topWaveRef}
-          viewBox="0 0 2880 160"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-          className="block h-14 w-[200%] will-change-transform sm:h-20 md:h-28 lg:h-32"
-        >
-          <path d={TOP_WAVE_PATH} fill="var(--white-lilac)" />
-        </svg>
+        <div ref={topWaveRef} className="w-[200%] will-change-transform">
+          <svg
+            viewBox="0 0 2880 160"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+            className="block h-14 w-full sm:h-20 md:h-28 lg:h-32"
+          >
+            <path d={TOP_WAVE_PATH} fill="var(--white-lilac)" />
+          </svg>
+        </div>
       </div>
 
       {/* Full-screen centered stage */}
@@ -257,15 +257,16 @@ export function BakedStackSection() {
 
       {/* Bottom wave transitioning from White Lilac (#FAF5FA) into Grape Violet (#3C1955) */}
       <div className="relative -mb-px w-full overflow-hidden bg-surface leading-none">
-        <svg
-          ref={bottomWaveRef}
-          viewBox="0 0 2880 160"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-          className="block h-14 w-[200%] will-change-transform sm:h-20 md:h-28 lg:h-32"
-        >
-          <path d={BOTTOM_WAVE_PATH} fill="var(--grape-violet)" />
-        </svg>
+        <div ref={bottomWaveRef} className="w-[200%] will-change-transform">
+          <svg
+            viewBox="0 0 2880 160"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+            className="block h-14 w-full sm:h-20 md:h-28 lg:h-32"
+          >
+            <path d={BOTTOM_WAVE_PATH} fill="var(--grape-violet)" />
+          </svg>
+        </div>
       </div>
     </section>
   );
