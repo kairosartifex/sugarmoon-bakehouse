@@ -42,7 +42,7 @@ export function usePageTransition() {
 }
 
 const COLOR_1 = "oklch(29.76% 0.1063 308.03)"; // Grape Violet
-const COLOR_2 = "oklch(91.20% 0.1423 95.39)"; // Yellow Jasmine
+const COLOR_2 = "oklch(91.60% 0.1793 100.29)"; // #FFE533 Yellow
 const emptySubscribe = () => () => {};
 
 export function PageTransitionProvider({

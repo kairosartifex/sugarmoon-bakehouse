@@ -26,7 +26,7 @@ const emptySubscribe = () => () => {};
 
 export function RippleRevealWave({
   color1 = "oklch(29.76% 0.1063 308.03)",
-  color2 = "oklch(91.20% 0.1423 95.39)",
+  color2 = "oklch(91.60% 0.1793 100.29)",
   duration = 0.85,
   staggerOverlap = 0.58,
   ease = "power3.inOut",

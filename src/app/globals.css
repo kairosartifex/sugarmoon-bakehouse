@@ -1,10 +1,11 @@
 @import "tailwindcss";
 
 :root {
-  --yellow-jasmine: oklch(91.20% 0.1423 95.39);
+  --yellow-jasmine: oklch(91.60% 0.1793 100.29);
   --white-lilac: oklch(97.54% 0.0084 325.64);
   --plum-violet: oklch(79.77% 0.1056 310.13);
   --grape-violet: oklch(29.76% 0.1063 308.03);
+  --ink: oklch(22.73% 0.0038 286.09);
 
   --background: var(--white-lilac);
   --foreground: var(--grape-violet);
@@ -24,6 +25,7 @@
   --color-white-lilac: var(--white-lilac);
   --color-plum-violet: var(--plum-violet);
   --color-grape-violet: var(--grape-violet);
+  --color-ink: var(--ink);
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -66,6 +68,19 @@
       padding-inline: 160px;
     }
   }
+}
+
+html,
+body {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 body {

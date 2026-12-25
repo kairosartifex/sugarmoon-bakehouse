@@ -131,23 +131,26 @@ export function Navbar() {
   return (
     <>
       {/* Top Header: Brand only on Mobile/Tablet, Full 3-zone Nav on Desktop */}
-      <header className="relative z-30 w-full">
+      <header className="pointer-events-none fixed top-0 right-0 left-0 z-30 w-full">
         <nav
           aria-label="Primary Navigation"
           className="site-grid items-center py-5 sm:py-6"
         >
-          {/* Left: Desktop Pill Navigation (1024px+) */}
-          <div className="hidden lg:col-span-4 lg:flex">
-            <ul className="inline-flex items-center">
+          {/* Left: Desktop Pill Navigation (1280px+) */}
+          <div className="pointer-events-auto hidden xl:col-span-4 xl:flex">
+            <ul className="inline-flex items-center gap-2">
               {NAV_LINKS.map((item) => {
                 const isActive = activeLabel === item.label;
                 return (
                   <li key={item.label}>
                     <Button
                       href={item.href}
-                      variant={isActive ? "secondary" : "surface"}
+                      variant="surface"
                       size="nav"
                       aria-current={isActive ? "page" : undefined}
+                      className={`border-[1.5px] ${
+                        isActive ? "border-primary" : "border-transparent"
+                      }`}
                     >
                       {item.label}
                     </Button>
@@ -158,18 +161,18 @@ export function Navbar() {
           </div>
 
           {/* Center: Brand Wordmark (centered across all breakpoints) */}
-          <div className="col-span-4 flex justify-center md:col-span-8 lg:col-span-4">
+          <div className="pointer-events-auto col-span-4 flex justify-center md:col-span-8 lg:col-span-12 xl:col-span-4">
             <Button
               href="/"
               variant="ghost"
-              className="h-auto whitespace-nowrap px-3 py-1 font-primary text-3xl tracking-wide text-primary uppercase sm:text-4xl lg:text-[28px] xl:text-[40px]"
+              className="h-auto whitespace-nowrap px-3 py-1 font-primary text-3xl tracking-wide text-primary uppercase sm:text-4xl xl:text-[40px]"
             >
               Sugarmoon
             </Button>
           </div>
 
-          {/* Right: Desktop Bag Button (1024px+) */}
-          <div className="hidden lg:col-span-4 lg:flex lg:items-center lg:justify-end">
+          {/* Right: Desktop Bag Button (1280px+) */}
+          <div className="pointer-events-auto hidden xl:col-span-4 xl:flex xl:items-center xl:justify-end">
             <Button
               href="/bag"
               variant={currentPath === "/bag" ? "primary" : "surface"}
@@ -183,10 +186,10 @@ export function Navbar() {
         </nav>
       </header>
 
-      {/* Mobile & Tablet Fixed Bottom Thumb-Zone Dock (< 1024px) */}
+      {/* Mobile & Tablet Fixed Bottom Thumb-Zone Dock (< 1280px) */}
       <div
         ref={dockScopeRef}
-        className="pointer-events-none fixed right-0 bottom-[max(1rem,env(safe-area-inset-bottom))] left-0 z-40 lg:hidden"
+        className="pointer-events-none fixed right-0 bottom-[max(1rem,env(safe-area-inset-bottom))] left-0 z-40 xl:hidden"
       >
         <div className="site-grid relative">
           {/* Upward Floating Navigation Drawer */}
@@ -198,15 +201,15 @@ export function Navbar() {
             }`}
           >
             <div className="site-grid">
-              <div className="col-span-4 rounded-3xl bg-white-lilac p-3 shadow-[2px_8px_12px_oklch(29.76%_0.1063_308.03/0.08)] md:col-span-6 md:col-start-2 md:p-4">
-                <ul className="grid grid-cols-1 gap-2 md:grid-cols-2">
+              <div className="col-span-4 rounded-3xl bg-white-lilac p-3 shadow-[2px_8px_12px_oklch(29.76%_0.1063_308.03/0.08)] md:col-span-6 md:col-start-2 md:p-4 lg:col-span-8 lg:col-start-3">
+                <ul className="grid grid-cols-1 gap-2 md:grid-cols-2 md:gap-2">
                   {NAV_LINKS.map((item) => {
                     const isActive = activeLabel === item.label;
                     return (
                       <li key={item.label}>
                         <Button
                           href={item.href}
-                          variant={isActive ? "secondary" : "ghost"}
+                          variant="ghost"
                           size="mobileNav"
                           tabIndex={mobileOpen ? 0 : -1}
                           onClick={() => {
@@ -218,7 +221,9 @@ export function Navbar() {
                             }, 480);
                           }}
                           aria-current={isActive ? "page" : undefined}
-                          className={isActive ? "" : "bg-plum-violet/20"}
+                          className={`border-[1.5px] bg-plum-violet/20 ${
+                            isActive ? "border-primary" : "border-transparent"
+                          }`}
                         >
                           {item.label}
                         </Button>
@@ -231,7 +236,7 @@ export function Navbar() {
           </div>
 
           {/* Bottom Floating Circular Menu & Bag Buttons */}
-          <div className="col-span-4 flex items-center justify-between md:col-span-8">
+          <div className="col-span-4 flex items-center justify-between md:col-span-8 lg:col-span-12">
             <Button
               variant="surface"
               size="icon"

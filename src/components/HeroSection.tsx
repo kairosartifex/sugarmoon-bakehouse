@@ -50,7 +50,10 @@ export function HeroSection() {
   );
 
   return (
-    <main ref={heroRef} className="site-grid flex-1 place-items-center py-12">
+    <section
+      ref={heroRef}
+      className="site-grid min-h-dvh place-items-center py-24"
+    >
       <div className="col-span-4 flex flex-col items-center text-center md:col-span-8 lg:col-span-12">
         <h1 className="flex w-full flex-col items-center gap-3 font-primary text-[clamp(3.5rem,11.5vw,9rem)] leading-[0.92] tracking-[-0.02em] uppercase sm:gap-4">
           <span className="hero-line block text-primary opacity-0">
@@ -72,6 +75,6 @@ export function HeroSection() {
           Shop Now
         </Button>
       </div>
-    </main>
+    </section>
   );
 }
