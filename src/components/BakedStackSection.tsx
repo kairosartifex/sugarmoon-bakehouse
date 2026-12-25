@@ -8,6 +8,28 @@ import { useGSAP } from "@gsap/react";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
+function buildPeriodicWavePath(periods: number, totalWidth = 2880, height = 160, invert = false) {
+  const halfStep = totalWidth / (periods * 2);
+  const midY = height / 2;
+  const segments: string[] = [`M0,${midY}`];
+
+  for (let i = 0; i < periods * 2; i++) {
+    const x1 = i * halfStep;
+    const x2 = (i + 1) * halfStep;
+    const isCrest = invert ? i % 2 === 1 : i % 2 === 0;
+    const ctrlY = isCrest ? 4 : height - 4;
+    segments.push(
+      `C${x1 + halfStep * 0.28},${ctrlY} ${x2 - halfStep * 0.28},${ctrlY} ${x2},${midY}`
+    );
+  }
+
+  segments.push(`L${totalWidth},${height + 2} L0,${height + 2} Z`);
+  return segments.join(" ");
+}
+
+const TOP_WAVE_PATH = buildPeriodicWavePath(8);
+const BOTTOM_WAVE_PATH = buildPeriodicWavePath(8, 2880, 160, true);
+
 const MARQUEE_ROWS = [
   {
     text: "100% EGGLESS • SMALL BATCH • BAKED FRESH DAILY • 100% EGGLESS • SMALL BATCH •",
@@ -126,15 +148,12 @@ export function BakedStackSection() {
       <div className="relative -mt-px w-full overflow-hidden bg-secondary leading-none">
         <svg
           ref={topWaveRef}
-          viewBox="0 0 2880 140"
+          viewBox="0 0 2880 160"
           preserveAspectRatio="none"
           aria-hidden="true"
-          className="block h-16 w-[200%] will-change-transform sm:h-24 md:h-28 lg:h-32"
+          className="block h-20 w-[200%] will-change-transform sm:h-28 md:h-32 lg:h-36"
         >
-          <path
-            d="M0,70 C180,4 540,4 720,70 C900,136 1260,136 1440,70 C1620,4 1980,4 2160,70 C2340,136 2700,136 2880,70 L2880,141 L0,141 Z"
-            fill="var(--white-lilac)"
-          />
+          <path d={TOP_WAVE_PATH} fill="var(--white-lilac)" />
         </svg>
       </div>
 
@@ -178,15 +197,12 @@ export function BakedStackSection() {
       <div className="relative -mb-px w-full overflow-hidden bg-surface leading-none">
         <svg
           ref={bottomWaveRef}
-          viewBox="0 0 2880 140"
+          viewBox="0 0 2880 160"
           preserveAspectRatio="none"
           aria-hidden="true"
-          className="block h-16 w-[200%] will-change-transform sm:h-24 md:h-28 lg:h-32"
+          className="block h-20 w-[200%] will-change-transform sm:h-28 md:h-32 lg:h-36"
         >
-          <path
-            d="M0,70 C180,136 540,136 720,70 C900,4 1260,4 1440,70 C1620,136 1980,136 2160,70 C2340,4 2700,4 2880,70 L2880,141 L0,141 Z"
-            fill="var(--grape-violet)"
-          />
+          <path d={BOTTOM_WAVE_PATH} fill="var(--grape-violet)" />
         </svg>
       </div>
     </section>
