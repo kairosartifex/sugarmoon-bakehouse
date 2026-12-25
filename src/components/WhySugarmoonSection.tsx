@@ -164,7 +164,7 @@ export function WhySugarmoonSection() {
     <section
       id="why-sugarmoon"
       ref={sectionRef}
-      className="flex min-h-svh w-full flex-col justify-start bg-secondary pt-28 pb-28 text-primary sm:pt-32 lg:pt-36 lg:pb-12"
+      className="flex min-h-svh w-full flex-col justify-start bg-secondary pt-28 pb-28 text-primary sm:pt-32 lg:pt-28 lg:pb-8"
     >
       <div className="site-grid">
         {/* Top Diamond Capsule + 2-Line Headline (z-20: above right card, below left card) */}
@@ -186,7 +186,7 @@ export function WhySugarmoonSection() {
         </div>
 
         {/* Two Vector-Masked Cards (no wrapper z-index so z-30 > z-20 > z-10 interleaves cleanly) */}
-        <div className="col-span-4 -mt-4 grid grid-cols-1 gap-6 md:col-span-8 md:-mt-12 md:grid-cols-2 md:gap-0 lg:col-span-12 lg:-mt-16 xl:col-span-10 xl:col-start-2 xl:-mt-20">
+        <div className="col-span-4 -mt-4 grid grid-cols-1 gap-6 md:col-span-8 md:-mt-12 md:grid-cols-2 md:gap-0 lg:col-span-12 lg:-mt-20 xl:col-span-10 xl:col-start-2 xl:-mt-24">
           {FEATURES.map((card) => {
             const isExpanded = activeCard === card.id;
             return (
@@ -216,7 +216,7 @@ export function WhySugarmoonSection() {
                   maskPosition: "center",
                   WebkitMaskPosition: "center",
                 }}
-                className={`group relative mx-auto aspect-square w-full max-w-[340px] overflow-hidden bg-ink/16 sm:max-w-[380px] md:max-w-[420px] xl:max-w-[540px] ${card.layerClass}`}
+                className={`group relative mx-auto aspect-square w-full max-w-[340px] overflow-hidden bg-ink/16 sm:max-w-[380px] md:max-w-[420px] xl:max-w-[480px] ${card.layerClass}`}
               >
                 {/* Resting AVIF Photo Layer */}
                 <Image
