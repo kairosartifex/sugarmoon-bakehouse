@@ -196,7 +196,7 @@ export function Navbar() {
           <div
             ref={mobileDrawerRef}
             aria-hidden={!mobileOpen}
-            className={`absolute right-0 bottom-full left-0 mb-3 origin-bottom ${
+            className={`absolute right-0 bottom-full left-0 mb-3 origin-bottom opacity-0 ${
               mobileOpen ? "pointer-events-auto" : "pointer-events-none"
             }`}
           >
