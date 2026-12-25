@@ -52,8 +52,6 @@ export function WhySugarmoonSection() {
   const lenis = useLenis();
   const lenisRef = useRef(lenis);
   const hasSnappedRef = useRef(false);
-  const isTouchingRef = useRef(false);
-  const pendingTouchSnapRef = useRef(false);
   const dwellTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [activeCard, setActiveCard] = useState<string | null>(null);
 
@@ -62,22 +60,8 @@ export function WhySugarmoonSection() {
   }, [lenis]);
 
   useEffect(() => {
-    const onTouchStart = () => {
-      isTouchingRef.current = true;
-    };
-    const onTouchEnd = () => {
-      isTouchingRef.current = false;
-    };
-
-    window.addEventListener("touchstart", onTouchStart, { passive: true });
-    window.addEventListener("touchend", onTouchEnd, { passive: true });
-    window.addEventListener("touchcancel", onTouchEnd, { passive: true });
-
     return () => {
       if (dwellTimerRef.current) clearTimeout(dwellTimerRef.current);
-      window.removeEventListener("touchstart", onTouchStart);
-      window.removeEventListener("touchend", onTouchEnd);
-      window.removeEventListener("touchcancel", onTouchEnd);
     };
   }, []);
 
@@ -89,9 +73,10 @@ export function WhySugarmoonSection() {
       const prefersReducedMotion = window.matchMedia(
         "(prefers-reduced-motion: reduce)"
       ).matches;
-      if (prefersReducedMotion) return;
-
       const isTouchDevice = window.matchMedia("(pointer: coarse)").matches;
+
+      // Keep touch scrolling 100% native on phones/tablets for zero jitter
+      if (prefersReducedMotion || isTouchDevice) return;
 
       const startDwell = () => {
         const activeLenis = lenisRef.current;
@@ -106,47 +91,25 @@ export function WhySugarmoonSection() {
       const executeSnap = () => {
         if (hasSnappedRef.current) return;
         hasSnappedRef.current = true;
-        pendingTouchSnapRef.current = false;
 
         const activeLenis = lenisRef.current;
-        if (!isTouchDevice && activeLenis) {
+        if (activeLenis) {
           activeLenis.scrollTo(section, {
             duration: 0.65,
             lock: true,
             easing: (t) => 1 - Math.pow(1 - t, 4),
             onComplete: startDwell,
           });
-        } else {
-          window.scrollTo({
-            top: section.offsetTop,
-            behavior: "smooth",
-          });
         }
       };
-
-      const handleTouchEndSnap = () => {
-        if (pendingTouchSnapRef.current) {
-          requestAnimationFrame(executeSnap);
-        }
-      };
-
-      window.addEventListener("touchend", handleTouchEndSnap, { passive: true });
 
       const st = ScrollTrigger.create({
         trigger: section,
         start: "top 50%",
         end: "bottom top",
-        onEnter: () => {
-          if (hasSnappedRef.current) return;
-          if (isTouchDevice && isTouchingRef.current) {
-            pendingTouchSnapRef.current = true;
-            return;
-          }
-          executeSnap();
-        },
+        onEnter: executeSnap,
         onLeaveBack: () => {
           hasSnappedRef.current = false;
-          pendingTouchSnapRef.current = false;
         },
       });
 
@@ -154,7 +117,6 @@ export function WhySugarmoonSection() {
 
       return () => {
         st.kill();
-        window.removeEventListener("touchend", handleTouchEndSnap);
       };
     },
     { scope: sectionRef }
@@ -164,7 +126,7 @@ export function WhySugarmoonSection() {
     <section
       id="why-sugarmoon"
       ref={sectionRef}
-      className="flex min-h-svh w-full flex-col justify-start bg-secondary pt-28 pb-28 text-primary sm:pt-32 lg:pt-28 xl:pb-8"
+      className="flex min-h-svh w-full flex-col justify-start bg-secondary pt-32 pb-28 text-primary sm:pt-36 lg:pt-28 xl:pb-8"
     >
       <div className="site-grid">
         {/* Top Diamond Capsule + 2-Line Headline (z-20: above right card, below left card) */}

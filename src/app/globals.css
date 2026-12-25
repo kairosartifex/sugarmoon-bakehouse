@@ -84,7 +84,7 @@ body::-webkit-scrollbar {
 }
 
 body {
-  background: var(--background);
+  background: var(--plum-violet);
   color: var(--foreground);
   font-family: var(--font-bebas-neue), sans-serif;
   caret-color: var(--primary);
