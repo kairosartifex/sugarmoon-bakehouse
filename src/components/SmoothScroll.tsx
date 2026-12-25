@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import React, { createContext, useContext, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import Lenis from "lenis";
 import gsap from "gsap";
@@ -8,8 +8,19 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(ScrollTrigger);
 
-export function SmoothScroll() {
+const LenisContext = createContext<Lenis | null>(null);
+
+export function useLenis() {
+  return useContext(LenisContext);
+}
+
+export function SmoothScrollProvider({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const pathname = usePathname();
+  const [lenisInstance, setLenisInstance] = useState<Lenis | null>(null);
   const lenisRef = useRef<Lenis | null>(null);
 
   useEffect(() => {
@@ -36,6 +47,7 @@ export function SmoothScroll() {
     gsap.ticker.lagSmoothing(0);
 
     const frame = requestAnimationFrame(() => {
+      setLenisInstance(lenis);
       ScrollTrigger.refresh();
     });
 
@@ -44,6 +56,7 @@ export function SmoothScroll() {
       gsap.ticker.remove(update);
       lenis.destroy();
       lenisRef.current = null;
+      setLenisInstance(null);
     };
   }, []);
 
@@ -52,5 +65,9 @@ export function SmoothScroll() {
     ScrollTrigger.refresh();
   }, [pathname]);
 
-  return null;
+  return (
+    <LenisContext.Provider value={lenisInstance}>
+      {children}
+    </LenisContext.Provider>
+  );
 }
