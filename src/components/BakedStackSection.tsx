@@ -14,15 +14,13 @@ interface WavePoint {
 }
 
 const BASE_ORGANIC_POINTS: WavePoint[] = [
-  { x: 0, y: 78 },
-  { x: 140, y: 18 }, // big tall crest
-  { x: 310, y: 112 }, // medium trough
-  { x: 440, y: 52 }, // small ripple crest
-  { x: 590, y: 142 }, // deep wide trough
-  { x: 790, y: 24 }, // broad sweeping crest
-  { x: 960, y: 96 }, // shallow small trough
-  { x: 1080, y: 38 }, // medium-tall crest
-  { x: 1260, y: 134 }, // deep trough
+  { x: 0, y: 82 },
+  { x: 180, y: 18 }, // big tall crest
+  { x: 420, y: 134 }, // deep wide trough
+  { x: 660, y: 48 }, // smaller gentle crest
+  { x: 880, y: 118 }, // medium trough
+  { x: 1130, y: 22 }, // broad tall crest
+  { x: 1320, y: 136 }, // deep trough
 ];
 
 function buildOrganicWavePath(
@@ -215,7 +213,7 @@ export function BakedStackSection() {
           viewBox="0 0 2880 160"
           preserveAspectRatio="none"
           aria-hidden="true"
-          className="block h-20 w-[200%] will-change-transform sm:h-28 md:h-32 lg:h-36"
+          className="block h-14 w-[200%] will-change-transform sm:h-20 md:h-28 lg:h-32"
         >
           <path d={TOP_WAVE_PATH} fill="var(--white-lilac)" />
         </svg>
@@ -264,7 +262,7 @@ export function BakedStackSection() {
           viewBox="0 0 2880 160"
           preserveAspectRatio="none"
           aria-hidden="true"
-          className="block h-20 w-[200%] will-change-transform sm:h-28 md:h-32 lg:h-36"
+          className="block h-14 w-[200%] will-change-transform sm:h-20 md:h-28 lg:h-32"
         >
           <path d={BOTTOM_WAVE_PATH} fill="var(--grape-violet)" />
         </svg>
