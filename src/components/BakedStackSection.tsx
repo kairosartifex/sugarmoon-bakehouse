@@ -30,6 +30,8 @@ const MARQUEE_ROWS = [
 export function BakedStackSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const mascotRef = useRef<HTMLDivElement>(null);
+  const topWaveRef = useRef<SVGSVGElement>(null);
+  const bottomWaveRef = useRef<SVGSVGElement>(null);
 
   useGSAP(
     () => {
@@ -57,6 +59,40 @@ export function BakedStackSection() {
           }
         );
       });
+
+      if (topWaveRef.current) {
+        gsap.fromTo(
+          topWaveRef.current,
+          { xPercent: 0 },
+          {
+            xPercent: -25,
+            ease: "none",
+            scrollTrigger: {
+              trigger: section,
+              start: "top bottom",
+              end: "bottom top",
+              scrub: 0.6,
+            },
+          }
+        );
+      }
+
+      if (bottomWaveRef.current) {
+        gsap.fromTo(
+          bottomWaveRef.current,
+          { xPercent: -25 },
+          {
+            xPercent: 0,
+            ease: "none",
+            scrollTrigger: {
+              trigger: section,
+              start: "top bottom",
+              end: "bottom top",
+              scrub: 0.6,
+            },
+          }
+        );
+      }
 
       if (mascotRef.current) {
         gsap.fromTo(
@@ -86,16 +122,17 @@ export function BakedStackSection() {
       aria-label="Sugarmoon Bakehouse signature cookie, brownie, and brookie stack"
       className="relative flex min-h-dvh w-full flex-col justify-between overflow-hidden bg-surface text-primary"
     >
-      {/* Top cookie bite marks transitioning from WhySugarmoonSection (#FFE533) into light White Lilac (#FAF5FA) */}
-      <div className="relative -mt-px w-full bg-secondary leading-none">
+      {/* Top wave transitioning from WhySugarmoonSection (#FFE533) into light White Lilac (#FAF5FA) */}
+      <div className="relative -mt-px w-full overflow-hidden bg-secondary leading-none">
         <svg
-          viewBox="0 0 1440 88"
+          ref={topWaveRef}
+          viewBox="0 0 2880 140"
           preserveAspectRatio="none"
           aria-hidden="true"
-          className="block h-12 w-full sm:h-16 md:h-20 lg:h-24"
+          className="block h-16 w-[200%] will-change-transform sm:h-24 md:h-28 lg:h-32"
         >
           <path
-            d="M0,89 L0,14 A62,48 0 0,0 120,16 A52,40 0 0,0 220,12 A74,56 0 0,0 364,18 A56,42 0 0,0 472,14 A68,52 0 0,0 604,16 A50,38 0 0,0 702,12 A76,58 0 0,0 850,18 A58,44 0 0,0 962,14 A66,50 0 0,0 1090,16 A52,40 0 0,0 1190,12 A70,54 0 0,0 1326,18 A60,46 0 0,0 1440,14 L1440,89 Z"
+            d="M0,70 C180,4 540,4 720,70 C900,136 1260,136 1440,70 C1620,4 1980,4 2160,70 C2340,136 2700,136 2880,70 L2880,141 L0,141 Z"
             fill="var(--white-lilac)"
           />
         </svg>
@@ -137,16 +174,17 @@ export function BakedStackSection() {
         </div>
       </div>
 
-      {/* Bottom cookie bite marks transitioning from White Lilac (#FAF5FA) into Grape Violet (#3C1955) */}
-      <div className="relative -mb-px w-full bg-surface leading-none">
+      {/* Bottom wave transitioning from White Lilac (#FAF5FA) into Grape Violet (#3C1955) */}
+      <div className="relative -mb-px w-full overflow-hidden bg-surface leading-none">
         <svg
-          viewBox="0 0 1440 88"
+          ref={bottomWaveRef}
+          viewBox="0 0 2880 140"
           preserveAspectRatio="none"
           aria-hidden="true"
-          className="block h-12 w-full sm:h-16 md:h-20 lg:h-24"
+          className="block h-16 w-[200%] will-change-transform sm:h-24 md:h-28 lg:h-32"
         >
           <path
-            d="M0,89 L0,74 A62,48 0 0,1 120,72 A52,40 0 0,1 220,76 A74,56 0 0,1 364,70 A56,42 0 0,1 472,74 A68,52 0 0,1 604,72 A50,38 0 0,1 702,76 A76,58 0 0,1 850,70 A58,44 0 0,1 962,74 A66,50 0 0,1 1090,72 A52,40 0 0,1 1190,76 A70,54 0 0,1 1326,70 A60,46 0 0,1 1440,74 L1440,89 Z"
+            d="M0,70 C180,136 540,136 720,70 C900,4 1260,4 1440,70 C1620,136 1980,136 2160,70 C2340,4 2700,4 2880,70 L2880,141 L0,141 Z"
             fill="var(--grape-violet)"
           />
         </svg>
