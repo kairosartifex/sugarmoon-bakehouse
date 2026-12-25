@@ -27,23 +27,23 @@ const FEATURES: FeatureCard[] = [
     id: "simple-ingredients",
     title: "Simple Ingredients",
     description:
-      "Made fresh to order in small batches with pure butter, Belgian chocolate, and simple kitchen-pantry ingredients. Zero preservatives, zero shortcuts—just honest homemade baking.",
+      "Made fresh to order in small batches with pure butter, Belgian chocolate, and simple kitchen-pantry ingredients. Zero preservatives, zero shortcuts, just honest homemade baking.",
     image: "/assets/why-sugarmoon/small-batch-cookies.avif",
     alt: "Assorted small-batch eggless cookies from Sugarmoon Bakehouse",
     maskUrl: "/assets/why-sugarmoon/simple-ingredients-vector.svg",
     revealBgClass: "bg-white-lilac",
-    layerClass: "z-30 md:translate-x-5 lg:translate-x-6 xl:translate-x-8",
+    layerClass: "z-30 xl:justify-self-end xl:translate-x-6",
   },
   {
     id: "too-good-to-share",
     title: "Too Good To Share",
     description:
-      "A little something for every sweet craving—from chunky stuffed cookies and cookie tins to fudgy brownies, brookies, creamy cheesecakes, and savory Korean cream cheese buns.",
+      "A little something for every sweet craving, from chunky stuffed cookies and cookie tins to fudgy brownies, brookies, creamy cheesecakes, and savory Korean cream cheese buns.",
     image: "/assets/why-sugarmoon/eggless-treats.avif",
     alt: "Eggless brownies, Biscoff cheesecake, and Korean cream cheese buns",
     maskUrl: "/assets/why-sugarmoon/too-good-to-share-vector.svg",
     revealBgClass: "bg-plum-violet",
-    layerClass: "z-10 md:-translate-x-5 lg:-translate-x-6 xl:-translate-x-8",
+    layerClass: "z-10 xl:justify-self-start xl:-translate-x-6",
   },
 ];
 
@@ -164,7 +164,7 @@ export function WhySugarmoonSection() {
     <section
       id="why-sugarmoon"
       ref={sectionRef}
-      className="flex min-h-svh w-full flex-col justify-start bg-secondary pt-28 pb-28 text-primary sm:pt-32 lg:pt-28 lg:pb-8"
+      className="flex min-h-svh w-full flex-col justify-start bg-secondary pt-28 pb-28 text-primary sm:pt-32 lg:pt-28 xl:pb-8"
     >
       <div className="site-grid">
         {/* Top Diamond Capsule + 2-Line Headline (z-20: above right card, below left card) */}
@@ -185,8 +185,8 @@ export function WhySugarmoonSection() {
           </h2>
         </div>
 
-        {/* Two Vector-Masked Cards (no wrapper z-index so z-30 > z-20 > z-10 interleaves cleanly) */}
-        <div className="col-span-4 -mt-4 grid grid-cols-1 gap-6 md:col-span-8 md:-mt-12 md:grid-cols-2 md:gap-0 lg:col-span-12 lg:-mt-20 xl:col-span-10 xl:col-start-2 xl:-mt-24">
+        {/* Two Vector-Masked Cards: 1-col stacked on Phone & Tablet (< 1280px), 2-col overlapping on Desktop (1280px+) */}
+        <div className="col-span-4 -mt-4 grid grid-cols-1 gap-6 md:col-span-8 md:-mt-8 lg:col-span-12 lg:-mt-12 xl:col-span-10 xl:col-start-2 xl:-mt-24 xl:grid-cols-2 xl:gap-0">
           {FEATURES.map((card) => {
             const isExpanded = activeCard === card.id;
             return (
@@ -216,7 +216,7 @@ export function WhySugarmoonSection() {
                   maskPosition: "center",
                   WebkitMaskPosition: "center",
                 }}
-                className={`group relative mx-auto aspect-square w-full max-w-[340px] overflow-hidden bg-ink/16 sm:max-w-[380px] md:max-w-[420px] xl:max-w-[480px] ${card.layerClass}`}
+                className={`group relative mx-auto aspect-square w-full max-w-[340px] overflow-hidden bg-ink/16 sm:max-w-[400px] md:max-w-[460px] xl:mx-0 xl:max-w-[480px] ${card.layerClass}`}
               >
                 {/* Resting AVIF Photo Layer */}
                 <Image
