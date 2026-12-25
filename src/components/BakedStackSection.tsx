@@ -10,24 +10,20 @@ gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 const MARQUEE_ROWS = [
   {
-    text: "100% EGGLESS • SMALL BATCH • BAKED FRESH DAILY • 100% EGGLESS • SMALL BATCH • BAKED FRESH DAILY •",
-    tone: "text-secondary",
-    direction: -1,
+    text: "100% EGGLESS • SMALL BATCH • BAKED FRESH DAILY • 100% EGGLESS • SMALL BATCH •",
+    tone: "text-primary",
   },
   {
-    text: "CHUNKY COOKIES • FUDGY BROWNIES • NUTELLA BROOKIES • CHUNKY COOKIES • FUDGY BROWNIES • NUTELLA BROOKIES •",
-    tone: "text-surface",
-    direction: 1,
+    text: "CHUNKY COOKIES • FUDGY BROWNIES • NUTELLA BROOKIES • CHUNKY COOKIES •",
+    tone: "text-border",
   },
   {
-    text: "KOREAN CREAM CHEESE BUNS • TOO GOOD TO SHARE • KOREAN CREAM CHEESE BUNS • TOO GOOD TO SHARE •",
-    tone: "text-secondary",
-    direction: -1,
+    text: "KOREAN CREAM CHEESE BUNS • TOO GOOD TO SHARE • KOREAN CREAM CHEESE BUNS •",
+    tone: "text-primary",
   },
   {
-    text: "WARM & GOOEY • HANDCRAFTED IN MUMBAI • SUGARMOON BAKEHOUSE • WARM & GOOEY • HANDCRAFTED IN MUMBAI •",
-    tone: "text-surface",
-    direction: 1,
+    text: "WARM & GOOEY • HANDCRAFTED IN MUMBAI • SUGARMOON BAKEHOUSE • WARM & GOOEY •",
+    tone: "text-border",
   },
 ] as const;
 
@@ -88,35 +84,35 @@ export function BakedStackSection() {
       id="baked-stack"
       ref={sectionRef}
       aria-label="Sugarmoon Bakehouse signature cookie, brownie, and brookie stack"
-      className="relative w-full overflow-hidden bg-primary text-surface"
+      className="relative flex min-h-dvh w-full flex-col justify-between overflow-hidden bg-surface text-primary"
     >
-      {/* Top wave transitioning seamlessly from WhySugarmoonSection (#FFE533) into Grape Violet (#3C1955) */}
+      {/* Top cookie bite marks transitioning from WhySugarmoonSection (#FFE533) into light White Lilac (#FAF5FA) */}
       <div className="relative -mt-px w-full bg-secondary leading-none">
         <svg
-          viewBox="0 0 1440 120"
+          viewBox="0 0 1440 88"
           preserveAspectRatio="none"
           aria-hidden="true"
-          className="block h-14 w-full sm:h-20 md:h-24 lg:h-28"
+          className="block h-12 w-full sm:h-16 md:h-20 lg:h-24"
         >
           <path
-            d="M0,44 C180,108 360,112 540,60 C720,8 900,8 1080,62 C1260,116 1350,96 1440,56 L1440,121 L0,121 Z"
-            fill="var(--grape-violet)"
+            d="M0,89 L0,14 A62,48 0 0,0 120,16 A52,40 0 0,0 220,12 A74,56 0 0,0 364,18 A56,42 0 0,0 472,14 A68,52 0 0,0 604,16 A50,38 0 0,0 702,12 A76,58 0 0,0 850,18 A58,44 0 0,0 962,14 A66,50 0 0,0 1090,16 A52,40 0 0,0 1190,12 A70,54 0 0,0 1326,18 A60,46 0 0,0 1440,14 L1440,89 Z"
+            fill="var(--white-lilac)"
           />
         </svg>
       </div>
 
-      {/* Main wave-bounded stage */}
-      <div className="relative flex min-h-[540px] w-full items-center justify-center overflow-hidden py-14 sm:min-h-[640px] sm:py-20 md:min-h-[720px] lg:min-h-[780px] lg:py-24">
-        {/* Repeating tilted background typography */}
+      {/* Full-screen centered stage */}
+      <div className="relative flex flex-1 w-full items-center justify-center overflow-hidden py-10 sm:py-12 lg:py-14">
+        {/* Repeating tilted background typography matching hero / why-sugarmoon scale & spacing */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 flex -rotate-3 scale-110 flex-col justify-center gap-2 sm:gap-3 lg:gap-4"
+          className="pointer-events-none absolute inset-0 flex -rotate-3 scale-110 flex-col justify-center gap-3 sm:gap-4"
         >
           {MARQUEE_ROWS.map((row, i) => (
             <div
               key={i}
               data-stack-row
-              className={`font-primary whitespace-nowrap text-center text-[clamp(2.85rem,8vw,6.75rem)] leading-[0.9] tracking-[0.04em] uppercase opacity-95 select-none ${row.tone}`}
+              className={`font-primary whitespace-nowrap text-center text-[clamp(3.25rem,11vw,9.25rem)] leading-[0.9] tracking-[0.04em] uppercase select-none ${row.tone}`}
             >
               {row.text}
             </div>
@@ -128,30 +124,30 @@ export function BakedStackSection() {
           ref={mascotRef}
           className="relative z-10 mx-auto flex items-center justify-center px-4"
         >
-          <div className="relative w-[220px] transition-transform duration-500 ease-out hover:-rotate-1 hover:scale-[1.03] sm:w-[270px] md:w-[320px] lg:w-[360px] xl:w-[400px]">
+          <div className="relative w-[240px] transition-transform duration-500 ease-out hover:-rotate-1 hover:scale-[1.03] sm:w-[290px] md:w-[340px] lg:w-[380px] xl:w-[420px]">
             <Image
               src="/assets/baked-stack/mascot-stack.avif"
               alt="Sugarmoon Bakehouse stacked chocolate chip cookies, fudgy brownies, and Nutella brookie cup mascot"
               width={593}
               height={978}
-              sizes="(max-width: 640px) 220px, (max-width: 768px) 270px, (max-width: 1024px) 320px, 400px"
-              className="h-auto w-full select-none drop-shadow-[0_24px_36px_rgba(20,6,30,0.5)]"
+              sizes="(max-width: 640px) 240px, (max-width: 768px) 290px, (max-width: 1024px) 340px, 420px"
+              className="h-auto w-full select-none drop-shadow-[0_24px_32px_rgba(60,25,85,0.24)]"
             />
           </div>
         </div>
       </div>
 
-      {/* Bottom wave transitioning from Grape Violet (#3C1955) into White Lilac (#FAF5FA) for the next section */}
-      <div className="relative -mb-px w-full bg-primary leading-none">
+      {/* Bottom cookie bite marks transitioning from White Lilac (#FAF5FA) into Grape Violet (#3C1955) */}
+      <div className="relative -mb-px w-full bg-surface leading-none">
         <svg
-          viewBox="0 0 1440 120"
+          viewBox="0 0 1440 88"
           preserveAspectRatio="none"
           aria-hidden="true"
-          className="block h-14 w-full sm:h-20 md:h-24 lg:h-28"
+          className="block h-12 w-full sm:h-16 md:h-20 lg:h-24"
         >
           <path
-            d="M0,64 C180,12 360,8 540,60 C720,112 900,112 1080,58 C1260,4 1350,24 1440,64 L1440,121 L0,121 Z"
-            fill="var(--white-lilac)"
+            d="M0,89 L0,74 A62,48 0 0,1 120,72 A52,40 0 0,1 220,76 A74,56 0 0,1 364,70 A56,42 0 0,1 472,74 A68,52 0 0,1 604,72 A50,38 0 0,1 702,76 A76,58 0 0,1 850,70 A58,44 0 0,1 962,74 A66,50 0 0,1 1090,72 A52,40 0 0,1 1190,76 A70,54 0 0,1 1326,70 A60,46 0 0,1 1440,74 L1440,89 Z"
+            fill="var(--grape-violet)"
           />
         </svg>
       </div>
