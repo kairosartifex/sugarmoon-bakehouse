@@ -8,20 +8,33 @@ import { useLenis } from "./SmoothScroll";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
-// 750ms dwell balances brand retention with the Doherty Threshold (< 1s feel)
 const DWELL_MS = 750;
 
 export function WhySugarmoonSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const lenis = useLenis();
   const hasSnappedRef = useRef(false);
+  const isTouchingRef = useRef(false);
+  const pendingTouchSnapRef = useRef(false);
   const dwellTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
+    const onTouchStart = () => {
+      isTouchingRef.current = true;
+    };
+    const onTouchEnd = () => {
+      isTouchingRef.current = false;
+    };
+
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchend", onTouchEnd, { passive: true });
+    window.addEventListener("touchcancel", onTouchEnd, { passive: true });
+
     return () => {
       if (dwellTimerRef.current) clearTimeout(dwellTimerRef.current);
-      document.documentElement.style.overflow = "";
-      document.documentElement.style.touchAction = "";
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchend", onTouchEnd);
+      window.removeEventListener("touchcancel", onTouchEnd);
     };
   }, []);
 
@@ -35,46 +48,68 @@ export function WhySugarmoonSection() {
       ).matches;
       if (prefersReducedMotion) return;
 
-      const releaseScroll = () => {
-        document.documentElement.style.overflow = "";
-        document.documentElement.style.touchAction = "";
-        lenis?.start();
-      };
+      const isTouchDevice = window.matchMedia("(pointer: coarse)").matches;
 
-      const lockScrollForDwell = () => {
-        lenis?.stop();
-        document.documentElement.style.overflow = "hidden";
-        document.documentElement.style.touchAction = "none";
+      const startDwell = () => {
+        if (!lenis) return;
+        lenis.stop();
         if (dwellTimerRef.current) clearTimeout(dwellTimerRef.current);
-        dwellTimerRef.current = setTimeout(releaseScroll, DWELL_MS);
+        dwellTimerRef.current = setTimeout(() => {
+          lenis.start();
+        }, DWELL_MS);
       };
 
-      const snapToTop = () => {
+      const executeSnap = () => {
         if (hasSnappedRef.current) return;
         hasSnappedRef.current = true;
+        pendingTouchSnapRef.current = false;
 
-        if (lenis) {
+        if (!isTouchDevice && lenis) {
           lenis.scrollTo(section, {
-            duration: 0.55,
+            duration: 0.65,
             lock: true,
-            easing: (t) => 1 - Math.pow(1 - t, 3),
-            onComplete: lockScrollForDwell,
+            easing: (t) => 1 - Math.pow(1 - t, 4),
+            onComplete: startDwell,
           });
         } else {
-          section.scrollIntoView({ behavior: "smooth", block: "start" });
-          lockScrollForDwell();
+          window.scrollTo({
+            top: section.offsetTop,
+            behavior: "smooth",
+          });
         }
       };
 
-      ScrollTrigger.create({
+      const handleTouchEndSnap = () => {
+        if (pendingTouchSnapRef.current) {
+          requestAnimationFrame(executeSnap);
+        }
+      };
+
+      window.addEventListener("touchend", handleTouchEndSnap, { passive: true });
+
+      const st = ScrollTrigger.create({
         trigger: section,
         start: "top 50%",
         end: "bottom top",
-        onEnter: snapToTop,
+        onEnter: () => {
+          if (hasSnappedRef.current) return;
+          // On touch devices, wait until finger lifts so we never fight native touch drag
+          if (isTouchDevice && isTouchingRef.current) {
+            pendingTouchSnapRef.current = true;
+            return;
+          }
+          executeSnap();
+        },
         onLeaveBack: () => {
           hasSnappedRef.current = false;
+          pendingTouchSnapRef.current = false;
         },
       });
+
+      return () => {
+        st.kill();
+        window.removeEventListener("touchend", handleTouchEndSnap);
+      };
     },
     { scope: sectionRef, dependencies: [lenis] }
   );
@@ -83,7 +118,7 @@ export function WhySugarmoonSection() {
     <section
       id="why-sugarmoon"
       ref={sectionRef}
-      className="flex min-h-dvh w-full flex-col justify-start bg-secondary pt-28 pb-28 text-primary sm:pt-32 lg:pt-36 lg:pb-12"
+      className="flex min-h-svh w-full flex-col justify-start bg-secondary pt-28 pb-28 text-primary sm:pt-32 lg:pt-36 lg:pb-12"
     >
       <div className="site-grid">
         <div className="col-span-4 flex flex-col items-center text-center md:col-span-8 lg:col-span-12">
@@ -92,7 +127,7 @@ export function WhySugarmoonSection() {
               clipPath:
                 "polygon(1.1rem 0%, calc(100% - 1.1rem) 0%, 100% 50%, calc(100% - 1.1rem) 100%, 1.1rem 100%, 0% 50%)",
             }}
-            className="mb-4 inline-flex items-center justify-center bg-[#FF71DB] px-8 py-2 font-primary text-xl tracking-wide text-white uppercase sm:mb-6 sm:px-12 sm:py-2.5 sm:text-[28px]"
+            className="mb-12 inline-flex items-center justify-center bg-[#FF71DB] px-8 py-2 font-primary text-xl tracking-wide text-white uppercase sm:px-12 sm:py-2.5 sm:text-[28px]"
           >
             Why Sugarmoon?
           </span>
