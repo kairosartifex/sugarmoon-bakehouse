@@ -209,7 +209,7 @@ export function Footer() {
         </div>
 
         {/* Bottom Copyright Bar */}
-        <div className="col-span-4 mt-6 flex flex-col gap-2 font-secondary text-xs text-primary/85 sm:mt-8 sm:flex-row sm:items-center sm:justify-between sm:text-sm md:col-span-8 lg:col-span-12">
+        <div className="col-span-4 mt-6 flex flex-col gap-2 font-secondary text-sm text-primary/85 sm:mt-8 sm:flex-row sm:items-center sm:justify-between sm:text-base lg:text-lg md:col-span-8 lg:col-span-12">
           <p>&copy; 2027 Sugarmoon Bakehouse</p>
           <p>
             Developed by{" "}
