@@ -243,6 +243,7 @@ export function WhySugarmoonSection() {
                   alt={card.alt}
                   fill
                   sizes="(max-width: 768px) 90vw, (max-width: 1280px) 45vw, 540px"
+                  draggable={false}
                   className="object-cover object-center"
                 />
 

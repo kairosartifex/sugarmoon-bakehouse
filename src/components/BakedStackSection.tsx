@@ -249,6 +249,7 @@ export function BakedStackSection() {
               width={698}
               height={1189}
               sizes="(max-width: 640px) 240px, (max-width: 768px) 290px, (max-width: 1024px) 340px, 420px"
+              draggable={false}
               className="h-auto w-full select-none"
             />
           </div>

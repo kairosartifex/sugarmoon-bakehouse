@@ -90,6 +90,13 @@ body {
   caret-color: var(--primary);
 }
 
+img,
+picture,
+svg {
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
 ::selection {
   background: var(--grape-violet);
   color: var(--white-lilac);
