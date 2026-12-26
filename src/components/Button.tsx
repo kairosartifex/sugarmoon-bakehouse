@@ -78,6 +78,7 @@ export function Button({
       <Link
         ref={linkRef}
         href={href}
+        prefetch={false}
         onMouseEnter={(e) => {
           prefetch(href);
           onMouseEnter?.(e);
