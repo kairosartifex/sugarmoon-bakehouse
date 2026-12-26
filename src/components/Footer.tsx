@@ -149,11 +149,11 @@ export function Footer() {
           </div>
 
           {/* CONNECT */}
-          <div className="md:text-center">
+          <div>
             <h2 className="font-primary text-[28px] tracking-wide text-primary uppercase sm:text-[32px]">
               Connect
             </h2>
-            <ul className="mt-3 flex flex-col gap-1.5 font-secondary text-base text-primary/90 sm:text-lg lg:text-xl md:items-center">
+            <ul className="mt-3 flex flex-col gap-1.5 font-secondary text-base text-primary/90 sm:text-lg lg:text-xl">
               {CONNECT_LINKS.map((item) => (
                 <li key={item.label}>
                   <a
@@ -173,11 +173,11 @@ export function Footer() {
           </div>
 
           {/* LEGAL */}
-          <div className="col-span-2 md:col-span-1 md:text-right">
+          <div className="col-span-2 md:col-span-1">
             <h2 className="font-primary text-[28px] tracking-wide text-primary uppercase sm:text-[32px]">
               Legal
             </h2>
-            <ul className="mt-3 flex flex-col gap-1.5 font-secondary text-base text-primary/90 sm:text-lg lg:text-xl md:items-end">
+            <ul className="mt-3 flex flex-col gap-1.5 font-secondary text-base text-primary/90 sm:text-lg lg:text-xl">
               {LEGAL_LINKS.map((item) => (
                 <li key={item.href}>
                   <Link
