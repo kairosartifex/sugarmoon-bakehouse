@@ -3,7 +3,6 @@
 import { HeroSection } from "./HeroSection";
 import { WhySugarmoonSection } from "./WhySugarmoonSection";
 import { BakedStackSection } from "./BakedStackSection";
-import { AboutSection } from "./AboutSection";
 
 export function HomeClient() {
   return (
@@ -11,7 +10,6 @@ export function HomeClient() {
       <HeroSection />
       <WhySugarmoonSection />
       <BakedStackSection />
-      <AboutSection />
     </main>
   );
 }

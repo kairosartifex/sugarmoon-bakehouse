@@ -256,7 +256,7 @@ export function BakedStackSection() {
         </div>
       </div>
 
-      {/* Bottom wave transitioning from White Lilac (#FAF5FA) into Grape Violet (#3C1955) */}
+      {/* Bottom wave transitioning from White Lilac (#FAF5FA) into Plum Violet (#D2AAF0) */}
       <div className="relative -mb-px w-full overflow-hidden bg-surface leading-none">
         <div ref={bottomWaveRef} className="w-[200%] will-change-transform">
           <svg
@@ -265,7 +265,7 @@ export function BakedStackSection() {
             aria-hidden="true"
             className="block h-14 w-full sm:h-20 md:h-28 lg:h-32"
           >
-            <path d={BOTTOM_WAVE_PATH} fill="var(--grape-violet)" />
+            <path d={BOTTOM_WAVE_PATH} fill="var(--plum-violet)" />
           </svg>
         </div>
       </div>
