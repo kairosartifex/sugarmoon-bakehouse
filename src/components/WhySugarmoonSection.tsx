@@ -89,8 +89,8 @@ export function WhySugarmoonSection() {
         ease: EASE_CURVE,
         scrollTrigger: {
           trigger: section,
-          start: "top bottom",
-          end: "top 12%",
+          start: "top 65%",
+          end: "top top",
           scrub: isTouchDevice ? 0.2 : 0.45,
           onUpdate: () => {
             const y = edgeY.value.toFixed(1);
