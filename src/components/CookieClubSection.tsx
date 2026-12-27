@@ -2,11 +2,11 @@
 
 import { useRef, useState } from "react";
 import Image from "next/image";
-import { ShoppingBag } from "lucide-react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { Button } from "./Button";
+import { SolidBagIcon } from "./Navbar";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -150,7 +150,7 @@ export function CookieClubSection() {
                 onClick={() =>
                   setHoveredId((prev) => (prev === cookie.id ? null : cookie.id))
                 }
-                className={`group relative flex flex-col justify-between rounded-2xl border bg-white p-5 transition-colors duration-300 sm:p-6 ${
+                className={`group relative flex flex-col justify-between rounded-2xl border bg-white p-5 transition-colors duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] sm:p-6 ${
                   isActive ? "border-primary" : "border-primary/15"
                 }`}
               >
@@ -164,19 +164,19 @@ export function CookieClubSection() {
                     onClick={(e) => e.stopPropagation()}
                     className="border border-primary/50"
                   >
-                    <ShoppingBag className="h-4 w-4 text-primary" aria-hidden="true" />
+                    <SolidBagIcon className="h-4 w-4 text-primary" />
                   </Button>
                 </div>
 
                 {/* Cookie Photo Crossfade (Whole -> Broken Gooey Halves on Hover/Tap) */}
-                <div className="relative my-4 aspect-[4/3.4] w-full overflow-hidden">
+                <div className="relative my-3 aspect-[4/3.2] w-full overflow-hidden">
                   <Image
                     src={cookie.image}
                     alt={cookie.alt}
                     fill
-                    sizes="(max-width: 768px) 80vw, 28vw"
+                    sizes="(max-width: 768px) 75vw, 24vw"
                     draggable={false}
-                    className={`object-contain object-center p-2 transition-[opacity,transform] duration-300 ease-out select-none ${
+                    className={`object-contain object-center p-6 transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] select-none sm:p-7 ${
                       isActive ? "scale-95 opacity-0" : "scale-100 opacity-100"
                     }`}
                   />
@@ -184,9 +184,9 @@ export function CookieClubSection() {
                     src={cookie.hoverImage}
                     alt={cookie.hoverAlt}
                     fill
-                    sizes="(max-width: 768px) 80vw, 28vw"
+                    sizes="(max-width: 768px) 75vw, 24vw"
                     draggable={false}
-                    className={`object-contain object-center p-2 transition-[opacity,transform] duration-300 ease-out select-none ${
+                    className={`object-contain object-center p-6 transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] select-none sm:p-7 ${
                       isActive ? "scale-105 opacity-100" : "scale-95 opacity-0"
                     }`}
                   />

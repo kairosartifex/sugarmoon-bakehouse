@@ -17,7 +17,7 @@ const NAV_LINKS = [
   { label: "Contact", href: "/contact" },
 ];
 
-function SolidBagIcon({ className }: { className?: string }) {
+export function SolidBagIcon({ className }: { className?: string }) {
   return (
     <svg
       viewBox="0 0 24 24"
