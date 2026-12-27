@@ -197,10 +197,68 @@ export function MenuClient() {
 
         {/* Menu Items Grid */}
         <div ref={gridTopRef} className="col-span-4 md:col-span-8 lg:col-span-12">
-          {activeCategory?.note ? (
-            <p className="mb-4 text-right font-secondary text-xs font-medium text-primary/70 sm:text-sm">
-              {activeCategory.note}
-            </p>
+          {(totalPages > 1 || activeCategory?.note) ? (
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-4 sm:mb-8">
+              {totalPages > 1 ? (
+                <nav
+                  aria-label="Menu pagination"
+                  className="mx-auto flex items-center justify-center gap-2 sm:gap-3"
+                >
+                  <Button
+                    type="button"
+                    size="icon"
+                    variant="surface"
+                    aria-label="Previous page"
+                    disabled={safePage === 1}
+                    onClick={() => handlePageChange(safePage - 1)}
+                    className="border border-primary/25 disabled:pointer-events-none disabled:opacity-40"
+                  >
+                    <ChevronLeft className="h-5 w-5 text-primary" aria-hidden="true" />
+                  </Button>
+
+                  {Array.from({ length: totalPages }, (_, index) => {
+                    const page = index + 1;
+                    const isCurrent = page === safePage;
+                    return (
+                      <Button
+                        key={page}
+                        type="button"
+                        size="icon"
+                        variant={isCurrent ? "secondary" : "surface"}
+                        aria-label={`Page ${page}`}
+                        aria-current={isCurrent ? "page" : undefined}
+                        onClick={() => handlePageChange(page)}
+                        className={`font-primary text-xl ${
+                          isCurrent
+                            ? "border border-primary"
+                            : "border border-primary/25"
+                        }`}
+                      >
+                        {page}
+                      </Button>
+                    );
+                  })}
+
+                  <Button
+                    type="button"
+                    size="icon"
+                    variant="surface"
+                    aria-label="Next page"
+                    disabled={safePage === totalPages}
+                    onClick={() => handlePageChange(safePage + 1)}
+                    className="border border-primary/25 disabled:pointer-events-none disabled:opacity-40"
+                  >
+                    <ChevronRight className="h-5 w-5 text-primary" aria-hidden="true" />
+                  </Button>
+                </nav>
+              ) : null}
+
+              {activeCategory?.note ? (
+                <p className="ml-auto font-secondary text-xs font-medium text-primary/70 sm:text-sm">
+                  {activeCategory.note}
+                </p>
+              ) : null}
+            </div>
           ) : null}
 
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3 lg:gap-6">
@@ -220,61 +278,6 @@ export function MenuClient() {
               />
             ))}
           </div>
-
-          {/* Pagination Controls (8 cards per page) */}
-          {totalPages > 1 ? (
-            <nav
-              aria-label="Menu pagination"
-              className="mt-10 flex items-center justify-center gap-2 sm:mt-12 sm:gap-3"
-            >
-              <Button
-                type="button"
-                size="icon"
-                variant="surface"
-                aria-label="Previous page"
-                disabled={safePage === 1}
-                onClick={() => handlePageChange(safePage - 1)}
-                className="border border-primary/25 disabled:pointer-events-none disabled:opacity-40"
-              >
-                <ChevronLeft className="h-5 w-5 text-primary" aria-hidden="true" />
-              </Button>
-
-              {Array.from({ length: totalPages }, (_, index) => {
-                const page = index + 1;
-                const isCurrent = page === safePage;
-                return (
-                  <Button
-                    key={page}
-                    type="button"
-                    size="icon"
-                    variant={isCurrent ? "secondary" : "surface"}
-                    aria-label={`Page ${page}`}
-                    aria-current={isCurrent ? "page" : undefined}
-                    onClick={() => handlePageChange(page)}
-                    className={`font-primary text-xl ${
-                      isCurrent
-                        ? "border border-primary"
-                        : "border border-primary/25"
-                    }`}
-                  >
-                    {page}
-                  </Button>
-                );
-              })}
-
-              <Button
-                type="button"
-                size="icon"
-                variant="surface"
-                aria-label="Next page"
-                disabled={safePage === totalPages}
-                onClick={() => handlePageChange(safePage + 1)}
-                className="border border-primary/25 disabled:pointer-events-none disabled:opacity-40"
-              >
-                <ChevronRight className="h-5 w-5 text-primary" aria-hidden="true" />
-              </Button>
-            </nav>
-          ) : null}
         </div>
 
         {/* Bottom Bag / Order Action when items are selected */}
