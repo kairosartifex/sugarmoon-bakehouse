@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import {
   MENU_CATEGORIES,
@@ -11,7 +12,7 @@ import {
 import { Button } from "./Button";
 import { ProductCard } from "./ProductCard";
 
-gsap.registerPlugin(useGSAP);
+gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 type FilterValue = "all" | MenuCategoryId;
 
@@ -49,6 +50,8 @@ export function MenuClient() {
           clearProps: "transform",
         }
       );
+
+      ScrollTrigger.refresh();
     },
     { scope: containerRef, dependencies: [activeFilter] }
   );

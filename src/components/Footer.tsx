@@ -1,7 +1,8 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -81,11 +82,24 @@ const LEGAL_LINKS = [
 ] as const;
 
 export function Footer() {
+  const pathname = usePathname();
   const footerRef = useRef<HTMLElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);
-  const wordmarkRef = useRef<HTMLDivElement>(null);
   const topWaveRef = useRef<HTMLDivElement>(null);
   const { navigate, prefetch } = usePageTransition();
+
+  useEffect(() => {
+    let rafId = 0;
+    const ro = new ResizeObserver(() => {
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => ScrollTrigger.refresh());
+    });
+    ro.observe(document.body);
+    return () => {
+      cancelAnimationFrame(rafId);
+      ro.disconnect();
+    };
+  }, []);
 
   useGSAP(
     () => {
@@ -97,11 +111,11 @@ export function Footer() {
       if (reducedMotion) return;
 
       const isTouchDevice = window.matchMedia("(pointer: coarse)").matches;
-      const scrubAmount = isTouchDevice ? 0.25 : 0.6;
+      const scrubAmount = isTouchDevice ? 0.25 : 0.5;
 
       gsap.fromTo(
         inner,
-        { yPercent: -20 },
+        { yPercent: -14 },
         {
           yPercent: 0,
           ease: "none",
@@ -111,27 +125,10 @@ export function Footer() {
             start: "top bottom",
             end: "bottom bottom",
             scrub: scrubAmount,
+            invalidateOnRefresh: true,
           },
         }
       );
-
-      if (wordmarkRef.current) {
-        gsap.fromTo(
-          wordmarkRef.current,
-          { yPercent: 18 },
-          {
-            yPercent: 0,
-            ease: "none",
-            force3D: true,
-            scrollTrigger: {
-              trigger: footer,
-              start: "top bottom",
-              end: "bottom bottom",
-              scrub: scrubAmount,
-            },
-          }
-        );
-      }
 
       if (topWaveRef.current) {
         gsap.fromTo(
@@ -146,6 +143,7 @@ export function Footer() {
               start: "top bottom",
               end: "bottom top",
               scrub: scrubAmount,
+              invalidateOnRefresh: true,
             },
           }
         );
@@ -153,7 +151,7 @@ export function Footer() {
 
       ScrollTrigger.refresh();
     },
-    { scope: footerRef }
+    { scope: footerRef, dependencies: [pathname] }
   );
 
   const handleInternalClick = (
@@ -303,10 +301,7 @@ export function Footer() {
         </div>
 
         {/* Full-Width Bottom Edge-Bleed Brand Wordmark */}
-        <div
-          ref={wordmarkRef}
-          className="mt-6 w-full overflow-hidden px-2 will-change-transform sm:mt-8 sm:px-4"
-        >
+        <div className="mt-6 w-full overflow-hidden px-2 sm:mt-8 sm:px-4">
           <p className="w-full translate-y-[10%] text-center font-primary text-[22vw] leading-[0.76] tracking-[0.02em] text-primary uppercase select-none">
             Sugarmoon
           </p>
