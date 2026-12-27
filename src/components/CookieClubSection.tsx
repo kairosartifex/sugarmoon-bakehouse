@@ -6,6 +6,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { HOME_BEST_SELLERS } from "@/data/menu";
 import { Button } from "./Button";
+import { useCart } from "./CartContext";
 import { ProductCard } from "./ProductCard";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
@@ -13,14 +14,7 @@ gsap.registerPlugin(ScrollTrigger, useGSAP);
 export function CookieClubSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
-  const [quantities, setQuantities] = useState<Record<string, number>>({});
-
-  const updateQuantity = (id: string, delta: number) => {
-    setQuantities((prev) => ({
-      ...prev,
-      [id]: Math.max(0, (prev[id] ?? 0) + delta),
-    }));
-  };
+  const { quantities, updateQuantity } = useCart();
 
   useGSAP(
     () => {

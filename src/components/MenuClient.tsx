@@ -8,6 +8,7 @@ import { useGSAP } from "@gsap/react";
 import { MENU_CATEGORIES, MENU_ITEMS, type MenuCategoryId } from "@/data/menu";
 import { EASE_SMOOTH } from "@/lib/ease";
 import { Button } from "./Button";
+import { useCart } from "./CartContext";
 import { ProductCard } from "./ProductCard";
 import { useLenis } from "./SmoothScroll";
 
@@ -24,14 +25,7 @@ export function MenuClient() {
   const [activeFilter, setActiveFilter] = useState<FilterValue>("all");
   const [currentPage, setCurrentPage] = useState(1);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
-  const [quantities, setQuantities] = useState<Record<string, number>>({});
-
-  const updateQuantity = (id: string, delta: number) => {
-    setQuantities((prev) => ({
-      ...prev,
-      [id]: Math.max(0, (prev[id] ?? 0) + delta),
-    }));
-  };
+  const { quantities, updateQuantity, totalCount } = useCart();
 
   useGSAP(
     () => {
@@ -139,8 +133,6 @@ export function MenuClient() {
     activeFilter === "all"
       ? null
       : MENU_CATEGORIES.find((c) => c.id === activeFilter) ?? null;
-
-  const totalCount = Object.values(quantities).reduce((sum, n) => sum + n, 0);
 
   return (
     <main
