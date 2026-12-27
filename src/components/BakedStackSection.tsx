@@ -203,7 +203,7 @@ export function BakedStackSection() {
       id="baked-stack"
       ref={sectionRef}
       aria-label="Sugarmoon Bakehouse signature cookie, brownie, and brookie stack"
-      className="relative flex min-h-svh w-full flex-col justify-between overflow-x-clip bg-surface text-primary"
+      className="relative z-10 flex min-h-svh w-full flex-col justify-between overflow-x-clip bg-surface text-primary"
     >
       {/* Top wave transitioning from WhySugarmoonSection (#FFE533) into light White Lilac (#FAF5FA) */}
       <div className="relative -mt-px w-full overflow-hidden bg-secondary leading-none">

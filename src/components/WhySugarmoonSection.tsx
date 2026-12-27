@@ -1,180 +1,105 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-import { useLenis } from "./SmoothScroll";
 
-gsap.registerPlugin(useGSAP, ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger, useGSAP);
 
-const DWELL_MS = 750;
+/** Exact cubic-bezier(x1, y1, x2, y2) easing evaluator for GSAP. */
+function createCubicBezier(x1: number, y1: number, x2: number, y2: number) {
+  const sampleX = (t: number) =>
+    3 * (1 - t) * (1 - t) * t * x1 + 3 * (1 - t) * t * t * x2 + t * t * t;
+  const sampleY = (t: number) =>
+    3 * (1 - t) * (1 - t) * t * y1 + 3 * (1 - t) * t * t * y2 + t * t * t;
 
-interface FeatureCard {
-  id: string;
-  title: string;
-  description: string;
-  image: string;
-  alt: string;
-  maskUrl: string;
-  revealBgClass: string;
-  layerClass: string;
+  return (progress: number) => {
+    if (progress <= 0) return 0;
+    if (progress >= 1) return 1;
+    let low = 0;
+    let high = 1;
+    let mid = progress;
+    for (let i = 0; i < 12; i++) {
+      mid = (low + high) * 0.5;
+      if (sampleX(mid) < progress) {
+        low = mid;
+      } else {
+        high = mid;
+      }
+    }
+    return sampleY(mid);
+  };
 }
 
-const FEATURES: FeatureCard[] = [
+const EASE_CURVE = createCubicBezier(0.32, 0.72, 0, 1);
+
+const FEATURES = [
   {
     id: "simple-ingredients",
     title: "Simple Ingredients",
     description:
-      "Made fresh to order in small batches with pure butter, Belgian chocolate, and simple kitchen-pantry ingredients. Zero preservatives, zero shortcuts, just honest homemade baking.",
+      "Honest butter, Belgian chocolate, and fresh cream cheese with zero preservatives or shortcuts.",
     image: "/assets/why-sugarmoon/small-batch-cookies.avif",
-    alt: "Assorted small-batch eggless cookies from Sugarmoon Bakehouse",
-    maskUrl: "/assets/why-sugarmoon/simple-ingredients-vector.svg",
-    revealBgClass: "bg-white-lilac",
-    layerClass: "z-30 xl:justify-self-end xl:translate-x-6",
+    alt: "Small-batch chocolate chip and double chocolate cookies",
+    maskSvg: "/assets/why-sugarmoon/simple-ingredients-vector.svg",
+    layerClass: "z-30 xl:translate-x-10",
+    hoverBg: "bg-white-lilac",
+    hoverText: "text-primary",
   },
   {
     id: "too-good-to-share",
     title: "Too Good To Share",
     description:
-      "A little something for every sweet craving, from chunky stuffed cookies and cookie tins to fudgy brownies, brookies, creamy cheesecakes, and savory Korean cream cheese buns.",
+      "100% eggless brownies, brookies, and Korean cream cheese buns baked fresh to order every morning.",
     image: "/assets/why-sugarmoon/eggless-treats.avif",
-    alt: "Eggless brownies, Biscoff cheesecake, and Korean cream cheese buns",
-    maskUrl: "/assets/why-sugarmoon/too-good-to-share-vector.svg",
-    revealBgClass: "bg-plum-violet",
-    layerClass: "z-10 xl:justify-self-start xl:-translate-x-6",
+    alt: "Freshly baked eggless brownies and Korean cream cheese buns",
+    maskSvg: "/assets/why-sugarmoon/too-good-to-share-vector.svg",
+    layerClass: "z-10 xl:-translate-x-10",
+    hoverBg: "bg-plum-violet",
+    hoverText: "text-primary",
   },
-];
+] as const;
 
 export function WhySugarmoonSection() {
   const sectionRef = useRef<HTMLElement>(null);
-  const lenis = useLenis();
-  const lenisRef = useRef(lenis);
-  const hasSnappedRef = useRef(false);
-  const isTouchingRef = useRef(false);
-  const touchSettleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const dwellTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const curveRef = useRef<SVGSVGElement>(null);
   const [activeCard, setActiveCard] = useState<string | null>(null);
-
-  useEffect(() => {
-    lenisRef.current = lenis;
-  }, [lenis]);
-
-  useEffect(() => {
-    return () => {
-      if (dwellTimerRef.current) clearTimeout(dwellTimerRef.current);
-      if (touchSettleTimerRef.current) clearTimeout(touchSettleTimerRef.current);
-    };
-  }, []);
 
   useGSAP(
     () => {
       const section = sectionRef.current;
-      if (!section) return;
+      const curve = curveRef.current;
+      if (!section || !curve) return;
 
       const prefersReducedMotion = window.matchMedia(
         "(prefers-reduced-motion: reduce)"
       ).matches;
-      if (prefersReducedMotion) return;
+      if (prefersReducedMotion) {
+        gsap.set(curve, { scaleY: 0 });
+        return;
+      }
 
       const isTouchDevice = window.matchMedia("(pointer: coarse)").matches;
 
-      const startDwell = () => {
-        const activeLenis = lenisRef.current;
-        if (!activeLenis) return;
-        activeLenis.stop();
-        if (dwellTimerRef.current) clearTimeout(dwellTimerRef.current);
-        dwellTimerRef.current = setTimeout(() => {
-          lenisRef.current?.start();
-        }, DWELL_MS);
-      };
-
-      const executeDesktopSnap = () => {
-        if (hasSnappedRef.current) return;
-        hasSnappedRef.current = true;
-
-        const activeLenis = lenisRef.current;
-        if (activeLenis) {
-          activeLenis.scrollTo(section, {
-            duration: 0.65,
-            lock: true,
-            easing: (t) => 1 - Math.pow(1 - t, 4),
-            onComplete: startDwell,
-          });
+      gsap.fromTo(
+        curve,
+        { scaleY: 1 },
+        {
+          scaleY: 0,
+          ease: EASE_CURVE,
+          force3D: true,
+          scrollTrigger: {
+            trigger: section,
+            start: "top bottom",
+            end: "top 12%",
+            scrub: isTouchDevice ? 0.2 : 0.45,
+          },
         }
-      };
-
-      const scheduleTouchSnap = () => {
-        if (hasSnappedRef.current || isTouchingRef.current) return;
-        if (touchSettleTimerRef.current) {
-          clearTimeout(touchSettleTimerRef.current);
-        }
-        touchSettleTimerRef.current = setTimeout(() => {
-          if (hasSnappedRef.current || isTouchingRef.current) return;
-          const rect = section.getBoundingClientRect();
-          if (rect.top > 4 && rect.top < window.innerHeight * 0.65) {
-            hasSnappedRef.current = true;
-            window.scrollTo({
-              top: window.scrollY + rect.top,
-              behavior: "smooth",
-            });
-          }
-        }, 110);
-      };
-
-      const onTouchStart = () => {
-        isTouchingRef.current = true;
-        if (touchSettleTimerRef.current) {
-          clearTimeout(touchSettleTimerRef.current);
-        }
-      };
-
-      const onTouchEnd = () => {
-        isTouchingRef.current = false;
-        scheduleTouchSnap();
-      };
-
-      const onTouchScroll = () => {
-        if (!isTouchingRef.current && !hasSnappedRef.current) {
-          scheduleTouchSnap();
-        }
-      };
-
-      if (isTouchDevice) {
-        window.addEventListener("touchstart", onTouchStart, { passive: true });
-        window.addEventListener("touchend", onTouchEnd, { passive: true });
-        window.addEventListener("touchcancel", onTouchEnd, { passive: true });
-        window.addEventListener("scroll", onTouchScroll, { passive: true });
-      }
-
-      const st = ScrollTrigger.create({
-        trigger: section,
-        start: "top 55%",
-        end: "bottom top",
-        onEnter: () => {
-          if (isTouchDevice) {
-            scheduleTouchSnap();
-          } else {
-            executeDesktopSnap();
-          }
-        },
-        onLeaveBack: () => {
-          hasSnappedRef.current = false;
-        },
-      });
+      );
 
       ScrollTrigger.refresh();
-
-      return () => {
-        st.kill();
-        if (isTouchDevice) {
-          window.removeEventListener("touchstart", onTouchStart);
-          window.removeEventListener("touchend", onTouchEnd);
-          window.removeEventListener("touchcancel", onTouchEnd);
-          window.removeEventListener("scroll", onTouchScroll);
-        }
-      };
     },
     { scope: sectionRef }
   );
@@ -183,15 +108,18 @@ export function WhySugarmoonSection() {
     <section
       id="why-sugarmoon"
       ref={sectionRef}
-      className="flex min-h-dvh w-full flex-col justify-start overflow-x-clip bg-secondary pb-[calc(7rem+env(safe-area-inset-bottom))] text-primary xl:pb-8"
+      className="relative z-10 flex min-h-dvh w-full flex-col justify-start bg-secondary pt-24 pb-[calc(7rem+env(safe-area-inset-bottom))] text-primary sm:pt-28 lg:pt-24 xl:pb-8"
     >
-      {/* Top sweeping curve transitioning from HeroSection (#D2AAF0) into Yellow Jasmine (#FFE533) */}
-      <div className="relative -mt-px w-full bg-plum-violet leading-none">
+      {/* Top transparent curve cap that slides over HeroSection and flattens to 0 as section reveals */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 -top-14 h-14 overflow-hidden leading-none sm:-top-20 sm:h-20 md:-top-24 md:h-24 lg:-top-28 lg:h-28"
+      >
         <svg
+          ref={curveRef}
           viewBox="0 0 1440 120"
           preserveAspectRatio="none"
-          aria-hidden="true"
-          className="block h-14 w-full sm:h-20 md:h-24 lg:h-28"
+          className="block h-full w-full origin-bottom will-change-transform"
         >
           <path
             d="M0,120 Q720,-40 1440,120 L1440,121 L0,121 Z"
@@ -200,7 +128,7 @@ export function WhySugarmoonSection() {
         </svg>
       </div>
 
-      <div className="site-grid pt-12 sm:pt-14 lg:pt-4">
+      <div className="site-grid">
         {/* Top Capsule + 2-Line Headline (z-20: above right card, below left card) */}
         <div className="relative z-20 col-span-4 flex flex-col items-center text-center md:col-span-8 lg:col-span-12">
           <span className="mb-12 inline-flex items-center justify-center rounded-full bg-[#FF71DB] px-8 py-2 font-primary text-xl tracking-wide text-white uppercase sm:px-12 sm:py-2.5 sm:text-[28px]">
@@ -235,10 +163,10 @@ export function WhySugarmoonSection() {
                   }
                 }}
                 style={{
-                  maskImage: `url(${card.maskUrl})`,
-                  WebkitMaskImage: `url(${card.maskUrl})`,
-                  maskSize: "contain",
-                  WebkitMaskSize: "contain",
+                  maskImage: `url(${card.maskSvg})`,
+                  WebkitMaskImage: `url(${card.maskSvg})`,
+                  maskSize: "100% 100%",
+                  WebkitMaskSize: "100% 100%",
                   maskRepeat: "no-repeat",
                   WebkitMaskRepeat: "no-repeat",
                   maskPosition: "center",
@@ -263,36 +191,38 @@ export function WhySugarmoonSection() {
                   }`}
                 />
 
-                {/* Smooth & Slow Solid Color Reveal Layer */}
+                {/* Full Solid Brand Overlay on Hover/Tap */}
                 <div
                   className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${
-                    card.revealBgClass
+                    card.hoverBg
                   } ${isExpanded ? "opacity-100" : "opacity-0"}`}
                 />
 
-                {/* Resting Title (Centered White Lilac) */}
-                <div
-                  className={`relative z-10 flex h-full items-center justify-center p-8 text-center text-white-lilac transition-opacity duration-700 ease-in-out sm:p-10 ${
-                    isExpanded ? "opacity-0" : "opacity-100"
-                  }`}
-                >
-                  <h3 className="font-primary text-2xl leading-none tracking-[0.04em] uppercase sm:text-3xl lg:text-[36px]">
+                {/* Centered Title + Description Reveal */}
+                <div className="relative z-10 flex h-full w-full flex-col items-center justify-center px-8 text-center sm:px-12">
+                  <h3
+                    className={`font-primary text-3xl tracking-[0.04em] uppercase transition-colors duration-700 ease-in-out sm:text-4xl ${
+                      isExpanded ? card.hoverText : "text-white-lilac"
+                    }`}
+                  >
                     {card.title}
                   </h3>
-                </div>
 
-                {/* Expanded Content (Grape Violet over White Lilac / Plum Violet) */}
-                <div
-                  className={`absolute inset-0 z-20 flex h-full flex-col items-center justify-center gap-3 p-8 text-center text-primary transition-opacity duration-700 ease-in-out sm:gap-4 sm:p-14 ${
-                    isExpanded ? "opacity-100" : "pointer-events-none opacity-0"
-                  }`}
-                >
-                  <h3 className="font-primary text-2xl leading-none tracking-[0.04em] uppercase sm:text-3xl lg:text-[36px]">
-                    {card.title}
-                  </h3>
-                  <p className="max-w-[26ch] font-secondary text-xs leading-relaxed text-primary sm:max-w-[28ch] sm:text-sm">
-                    {card.description}
-                  </p>
+                  <div
+                    className={`grid transition-[grid-template-rows,opacity,margin] duration-700 ease-in-out ${
+                      isExpanded
+                        ? "mt-3 grid-rows-[1fr] opacity-100"
+                        : "mt-0 grid-rows-[0fr] opacity-0"
+                    }`}
+                  >
+                    <div className="overflow-hidden">
+                      <p
+                        className={`max-w-[26ch] font-secondary text-sm leading-relaxed sm:text-base ${card.hoverText}`}
+                      >
+                        {card.description}
+                      </p>
+                    </div>
+                  </div>
                 </div>
               </div>
             );
