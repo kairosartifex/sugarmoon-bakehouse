@@ -251,7 +251,7 @@ export function Footer() {
                 onPointerDown={(e) => animateButtonSquash(e.currentTarget)}
                 onPointerCancel={(e) => animateButtonRelease(e.currentTarget)}
                 onClick={(e) => animateButtonPress(e.currentTarget)}
-                className="inline-block underline decoration-primary/40 underline-offset-4 select-none touch-manipulation transition-opacity hover:opacity-65"
+                className="inline-block select-none touch-manipulation transition-opacity hover:opacity-65"
               >
                 kairos.artifex
               </a>
