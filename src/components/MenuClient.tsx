@@ -53,17 +53,22 @@ export function MenuClient() {
     { scope: containerRef, dependencies: [activeFilter] }
   );
 
-  const visibleCategories =
+  const visibleItems =
     activeFilter === "all"
-      ? MENU_CATEGORIES
-      : MENU_CATEGORIES.filter((c) => c.id === activeFilter);
+      ? MENU_ITEMS
+      : MENU_ITEMS.filter((item) => item.category === activeFilter);
+
+  const activeCategory =
+    activeFilter === "all"
+      ? null
+      : MENU_CATEGORIES.find((c) => c.id === activeFilter) ?? null;
 
   const totalCount = Object.values(quantities).reduce((sum, n) => sum + n, 0);
 
   return (
     <main
       ref={containerRef}
-      className="min-h-svh w-full overflow-x-clip bg-surface pt-28 pb-36 text-primary sm:pt-32 sm:pb-44"
+      className="min-h-svh w-full overflow-x-clip bg-surface pt-28 pb-36 text-primary sm:pt-32 sm:pb-44 xl:pt-36"
     >
       <div className="site-grid gap-y-10 sm:gap-y-12">
         {/* Page Heading */}
@@ -113,46 +118,31 @@ export function MenuClient() {
           </div>
         </div>
 
-        {/* Category Sections */}
-        <div className="col-span-4 flex flex-col gap-14 md:col-span-8 lg:col-span-12 sm:gap-16">
-          {visibleCategories.map((category) => {
-            const items = MENU_ITEMS.filter((i) => i.category === category.id);
-            return (
-              <section key={category.id} aria-labelledby={`menu-${category.id}`}>
-                <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2 border-b border-primary/20 pb-3 sm:mb-6">
-                  <h2
-                    id={`menu-${category.id}`}
-                    className="font-primary text-4xl tracking-wide text-primary uppercase sm:text-5xl"
-                  >
-                    {category.label}
-                  </h2>
-                  {category.note ? (
-                    <span className="font-secondary text-xs font-medium text-primary/70 sm:text-sm">
-                      {category.note}
-                    </span>
-                  ) : null}
-                </div>
+        {/* Menu Items Grid */}
+        <div className="col-span-4 md:col-span-8 lg:col-span-12">
+          {activeCategory?.note ? (
+            <p className="mb-4 text-right font-secondary text-xs font-medium text-primary/70 sm:text-sm">
+              {activeCategory.note}
+            </p>
+          ) : null}
 
-                <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3 lg:gap-6">
-                  {items.map((item) => (
-                    <ProductCard
-                      key={item.id}
-                      item={item}
-                      isActive={hoveredId === item.id}
-                      qty={quantities[item.id] ?? 0}
-                      onHoverStart={() => setHoveredId(item.id)}
-                      onHoverEnd={() => setHoveredId(null)}
-                      onToggleActive={() =>
-                        setHoveredId((prev) => (prev === item.id ? null : item.id))
-                      }
-                      onUpdateQty={(delta) => updateQuantity(item.id, delta)}
-                      animationAttr="data-menu-card"
-                    />
-                  ))}
-                </div>
-              </section>
-            );
-          })}
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3 lg:gap-6">
+            {visibleItems.map((item) => (
+              <ProductCard
+                key={item.id}
+                item={item}
+                isActive={hoveredId === item.id}
+                qty={quantities[item.id] ?? 0}
+                onHoverStart={() => setHoveredId(item.id)}
+                onHoverEnd={() => setHoveredId(null)}
+                onToggleActive={() =>
+                  setHoveredId((prev) => (prev === item.id ? null : item.id))
+                }
+                onUpdateQty={(delta) => updateQuantity(item.id, delta)}
+                animationAttr="data-menu-card"
+              />
+            ))}
+          </div>
         </div>
 
         {/* Bottom Bag / Order Action when items are selected */}
