@@ -9,7 +9,7 @@ import {
 } from "@/lib/buttonMotion";
 import { usePageTransition } from "./PageTransitionContext";
 
-type ButtonVariant = "primary" | "secondary" | "surface" | "ghost";
+type ButtonVariant = "primary" | "secondary" | "surface" | "plum" | "ghost";
 type ButtonSize = "md" | "icon" | "nav" | "mobileNav";
 
 interface BaseProps {
@@ -36,6 +36,7 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary: "bg-primary text-white-lilac",
   secondary: "bg-secondary text-primary",
   surface: "bg-white-lilac text-primary",
+  plum: "bg-plum-violet text-primary",
   ghost: "bg-transparent text-primary",
 };
 

@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import Image from "next/image";
+import { Minus, Plus } from "lucide-react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -57,6 +58,14 @@ const BEST_SELLERS: CookieItem[] = [
 export function CookieClubSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [quantities, setQuantities] = useState<Record<string, number>>({});
+
+  const updateQuantity = (id: string, delta: number) => {
+    setQuantities((prev) => {
+      const next = Math.max(0, (prev[id] ?? 0) + delta);
+      return { ...prev, [id]: next };
+    });
+  };
 
   useGSAP(
     () => {
@@ -141,6 +150,7 @@ export function CookieClubSection() {
         <div className="col-span-4 grid grid-cols-1 gap-5 md:col-span-8 md:grid-cols-3 lg:col-span-12 lg:gap-6">
           {BEST_SELLERS.map((cookie) => {
             const isActive = hoveredId === cookie.id;
+            const qty = quantities[cookie.id] ?? 0;
             return (
               <article
                 key={cookie.id}
@@ -150,22 +160,59 @@ export function CookieClubSection() {
                 onClick={() =>
                   setHoveredId((prev) => (prev === cookie.id ? null : cookie.id))
                 }
-                className={`group relative flex flex-col justify-between rounded-2xl border bg-white p-5 transition-colors duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] sm:p-6 ${
-                  isActive ? "border-primary" : "border-primary/15"
-                }`}
+                className="group relative flex flex-col justify-between rounded-2xl border border-primary bg-white p-5 sm:p-6"
               >
-                {/* Top-Right Bag Action */}
-                <div className="flex justify-end">
-                  <Button
-                    href="/bag"
-                    variant="surface"
-                    size="icon"
-                    aria-label={`Add ${cookie.name} to bag`}
-                    onClick={(e) => e.stopPropagation()}
-                    className="border border-primary/50"
-                  >
-                    <SolidBagIcon className="h-4 w-4 text-primary" />
-                  </Button>
+                {/* Top-Right Bag / Inline Quantity Stepper */}
+                <div className="flex min-h-11 items-center justify-end">
+                  {qty === 0 ? (
+                    <Button
+                      type="button"
+                      variant="surface"
+                      size="icon"
+                      aria-label={`Add ${cookie.name} to bag`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        updateQuantity(cookie.id, 1);
+                      }}
+                      className="h-11 w-11 border border-primary/50"
+                    >
+                      <SolidBagIcon className="h-5 w-5 text-primary" />
+                    </Button>
+                  ) : (
+                    <div
+                      onClick={(e) => e.stopPropagation()}
+                      className="inline-flex items-center gap-1.5"
+                    >
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        size="icon"
+                        aria-label={`Decrease ${cookie.name} quantity`}
+                        onClick={() => updateQuantity(cookie.id, -1)}
+                        className="h-10 w-10 sm:h-11 sm:w-11"
+                      >
+                        <Minus className="h-4 w-4 stroke-[2.75] text-primary" aria-hidden="true" />
+                      </Button>
+
+                      <span
+                        aria-live="polite"
+                        className="inline-flex h-10 w-8 items-center justify-center font-primary text-2xl leading-none text-primary tabular-nums select-none"
+                      >
+                        {qty}
+                      </span>
+
+                      <Button
+                        type="button"
+                        variant="plum"
+                        size="icon"
+                        aria-label={`Increase ${cookie.name} quantity`}
+                        onClick={() => updateQuantity(cookie.id, 1)}
+                        className="h-10 w-10 sm:h-11 sm:w-11"
+                      >
+                        <Plus className="h-4 w-4 stroke-[2.75] text-primary" aria-hidden="true" />
+                      </Button>
+                    </div>
+                  )}
                 </div>
 
                 {/* Cookie Photo Crossfade (Whole -> Broken Gooey Halves on Hover/Tap) */}
