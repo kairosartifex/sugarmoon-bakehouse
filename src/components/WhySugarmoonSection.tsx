@@ -64,40 +64,43 @@ const FEATURES = [
 
 export function WhySugarmoonSection() {
   const sectionRef = useRef<HTMLElement>(null);
-  const curveRef = useRef<SVGSVGElement>(null);
+  const curvePathRef = useRef<SVGPathElement>(null);
   const [activeCard, setActiveCard] = useState<string | null>(null);
 
   useGSAP(
     () => {
       const section = sectionRef.current;
-      const curve = curveRef.current;
-      if (!section || !curve) return;
+      const curvePath = curvePathRef.current;
+      if (!section || !curvePath) return;
 
       const prefersReducedMotion = window.matchMedia(
         "(prefers-reduced-motion: reduce)"
       ).matches;
       if (prefersReducedMotion) {
-        gsap.set(curve, { scaleY: 0 });
+        curvePath.setAttribute("d", "M0,0 Q720,0 1440,0 L1440,121 L0,121 Z");
         return;
       }
 
       const isTouchDevice = window.matchMedia("(pointer: coarse)").matches;
+      const edgeY = { value: 120 };
 
-      gsap.fromTo(
-        curve,
-        { scaleY: 1 },
-        {
-          scaleY: 0,
-          ease: EASE_CURVE,
-          force3D: true,
-          scrollTrigger: {
-            trigger: section,
-            start: "top bottom",
-            end: "top 12%",
-            scrub: isTouchDevice ? 0.2 : 0.45,
+      gsap.to(edgeY, {
+        value: 0,
+        ease: EASE_CURVE,
+        scrollTrigger: {
+          trigger: section,
+          start: "top bottom",
+          end: "top 12%",
+          scrub: isTouchDevice ? 0.2 : 0.45,
+          onUpdate: () => {
+            const y = edgeY.value.toFixed(1);
+            curvePath.setAttribute(
+              "d",
+              `M0,${y} Q720,${(-40 * (edgeY.value / 120)).toFixed(1)} 1440,${y} L1440,121 L0,121 Z`
+            );
           },
-        }
-      );
+        },
+      });
 
       ScrollTrigger.refresh();
     },
@@ -108,27 +111,28 @@ export function WhySugarmoonSection() {
     <section
       id="why-sugarmoon"
       ref={sectionRef}
-      className="relative z-10 flex min-h-dvh w-full flex-col justify-start bg-secondary pt-24 pb-[calc(7rem+env(safe-area-inset-bottom))] text-primary sm:pt-28 lg:pt-24 xl:pb-8"
+      className="relative z-10 flex min-h-dvh w-full flex-col justify-start text-primary"
     >
-      {/* Top transparent curve cap that slides over HeroSection and flattens to 0 as section reveals */}
+      {/* Top curve strip inside WhySugarmoonSection: zero bleed into HeroSection at scrollY=0, flattens to 0 on scroll */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 -top-14 h-14 overflow-hidden leading-none sm:-top-20 sm:h-20 md:-top-24 md:h-24 lg:-top-28 lg:h-28"
+        className="pointer-events-none relative h-14 w-full overflow-hidden leading-none sm:h-20 md:h-24 lg:h-28"
       >
         <svg
-          ref={curveRef}
           viewBox="0 0 1440 120"
           preserveAspectRatio="none"
-          className="block h-full w-full origin-bottom will-change-transform"
+          className="block h-full w-full"
         >
           <path
+            ref={curvePathRef}
             d="M0,120 Q720,-40 1440,120 L1440,121 L0,121 Z"
             fill="var(--yellow-jasmine)"
           />
         </svg>
       </div>
 
-      <div className="site-grid">
+      <div className="flex flex-1 flex-col justify-start bg-secondary pt-8 pb-[calc(7rem+env(safe-area-inset-bottom))] sm:pt-10 lg:pt-4 xl:pb-8">
+        <div className="site-grid">
         {/* Top Capsule + 2-Line Headline (z-20: above right card, below left card) */}
         <div className="relative z-20 col-span-4 flex flex-col items-center text-center md:col-span-8 lg:col-span-12">
           <span className="mb-12 inline-flex items-center justify-center rounded-full bg-[#FF71DB] px-8 py-2 font-primary text-xl tracking-wide text-white uppercase sm:px-12 sm:py-2.5 sm:text-[28px]">
@@ -227,6 +231,7 @@ export function WhySugarmoonSection() {
               </div>
             );
           })}
+        </div>
         </div>
       </div>
     </section>
