@@ -9,6 +9,7 @@ import {
   MessageCircle,
   Minus,
   Plus,
+  Trash2,
 } from "lucide-react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
@@ -23,7 +24,14 @@ const KITCHEN_WHATSAPP = "919930167868";
 
 export function BagClient() {
   const containerRef = useRef<HTMLElement>(null);
-  const { bagItems, totalCount, subtotal, updateQuantity, clearCart } = useCart();
+  const {
+    bagItems,
+    totalCount,
+    subtotal,
+    updateQuantity,
+    removeItem,
+    clearCart,
+  } = useCart();
 
   const [step, setStep] = useState<1 | 2>(1);
   const [sessionLoading, setSessionLoading] = useState(true);
@@ -332,6 +340,20 @@ export function BagClient() {
               data-bag-panel
               className="col-span-4 rounded-3xl border border-primary bg-white p-5 sm:p-7 md:col-span-8 lg:col-span-7"
             >
+              <div className="mb-3 flex items-center justify-between border-b border-primary/15 pb-3">
+                <span className="font-primary text-2xl tracking-wide text-primary uppercase">
+                  Items ({bagItems.length})
+                </span>
+                <button
+                  type="button"
+                  onClick={clearCart}
+                  className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-secondary text-xs font-medium text-primary/70 transition-colors hover:bg-red-50 hover:text-red-700"
+                >
+                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  Clear Bag
+                </button>
+              </div>
+
               <div className="divide-y divide-primary/15">
                 {bagItems.map(({ item, qty, lineTotal }) => (
                   <div
@@ -395,6 +417,15 @@ export function BagClient() {
                       <span className="w-16 text-right font-secondary text-sm font-semibold whitespace-nowrap text-primary sm:text-base">
                         {lineTotal} ₹
                       </span>
+
+                      <button
+                        type="button"
+                        onClick={() => removeItem(item.id)}
+                        aria-label={`Remove ${item.name} from bag`}
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-full text-primary/50 transition-colors hover:bg-red-50 hover:text-red-700"
+                      >
+                        <Trash2 className="h-4 w-4" aria-hidden="true" />
+                      </button>
                     </div>
                   </div>
                 ))}

@@ -19,6 +19,7 @@ export interface BagLineItem {
 interface CartContextValue {
   quantities: Record<string, number>;
   updateQuantity: (id: string, delta: number) => void;
+  removeItem: (id: string) => void;
   clearCart: () => void;
   bagItems: BagLineItem[];
   totalCount: number;
@@ -106,6 +107,14 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     writeSnapshot(next);
   }, []);
 
+  const removeItem = useCallback((id: string) => {
+    const prev = getSnapshot();
+    if (!(id in prev)) return;
+    const next = { ...prev };
+    delete next[id];
+    writeSnapshot(next);
+  }, []);
+
   const clearCart = useCallback(() => {
     writeSnapshot(EMPTY_QUANTITIES);
   }, []);
@@ -141,12 +150,13 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     () => ({
       quantities,
       updateQuantity,
+      removeItem,
       clearCart,
       bagItems,
       totalCount,
       subtotal,
     }),
-    [quantities, updateQuantity, clearCart, bagItems, totalCount, subtotal]
+    [quantities, updateQuantity, removeItem, clearCart, bagItems, totalCount, subtotal]
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
