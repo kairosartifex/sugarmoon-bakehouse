@@ -111,7 +111,7 @@ export function WhySugarmoonSection() {
     <section
       id="why-sugarmoon"
       ref={sectionRef}
-      className="relative z-10 flex min-h-dvh w-full flex-col justify-start text-primary"
+      className="relative z-20 flex min-h-dvh w-full flex-col justify-start text-primary"
     >
       {/* Top curve strip inside WhySugarmoonSection: zero bleed into HeroSection at scrollY=0, flattens to 0 on scroll */}
       <div
