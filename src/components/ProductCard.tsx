@@ -66,9 +66,9 @@ export function ProductCard({
               e.stopPropagation();
               onUpdateQty(1);
             }}
-            className="h-11 w-11 border border-primary/50"
+            className="border border-primary/50"
           >
-            <SolidBagIcon className="h-5 w-5 text-primary" />
+            <SolidBagIcon className="h-5 w-5 text-primary sm:h-6 sm:w-6" />
           </Button>
         </div>
 
