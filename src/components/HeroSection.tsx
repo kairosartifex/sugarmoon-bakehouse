@@ -24,8 +24,8 @@ interface FloatingCookie {
 const FLOATING_COOKIES: FloatingCookie[] = [
   // Foreground large cookies (z-20, bigger scale, stronger 1s lag)
   {
-    src: "/assets/hero/lotus-biscoff-angle.avif",
-    alt: "Angled Lotus Biscoff cookie",
+    src: "/assets/best_sellers/lotus-biscoff.avif",
+    alt: "Lotus Biscoff cookie",
     positionClass: "top-[10%] left-[2%] sm:left-[7%]",
     sizeClass: "w-26 sm:w-36 lg:w-48",
     layerClass: "z-20",
@@ -34,8 +34,8 @@ const FLOATING_COOKIES: FloatingCookie[] = [
     lagY: 240,
   },
   {
-    src: "/assets/hero/red-velvet-angle.avif",
-    alt: "Angled Red Velvet white chocolate cookie",
+    src: "/assets/best_sellers/red-velvet.avif",
+    alt: "Red Velvet white chocolate cookie",
     positionClass: "bottom-[6%] -left-4 sm:left-[3%]",
     sizeClass: "w-28 sm:w-40 lg:w-52",
     layerClass: "z-20",
@@ -99,7 +99,7 @@ const FLOATING_COOKIES: FloatingCookie[] = [
     blurClass: "blur-[1.5px]",
   },
   {
-    src: "/assets/hero/lotus-biscoff-angle.avif",
+    src: "/assets/best_sellers/lotus-biscoff.avif",
     alt: "Lotus Biscoff cookie in background",
     positionClass: "hidden md:block bottom-[16%] right-[24%]",
     sizeClass: "w-18 lg:w-24",
