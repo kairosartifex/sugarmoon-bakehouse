@@ -14,77 +14,100 @@ interface FloatingCookie {
   alt: string;
   positionClass: string;
   sizeClass: string;
+  layerClass: string;
   rotate: number;
+  deltaRotate: number;
   lagY: number;
   blurClass?: string;
 }
 
 const FLOATING_COOKIES: FloatingCookie[] = [
+  // Foreground large cookies (z-20, bigger scale, stronger 1s lag)
   {
-    src: "/assets/best_sellers/choco-chip.avif",
-    alt: "Chocolate chip cookie",
-    positionClass: "top-[13%] left-[5%] sm:left-[11%]",
-    sizeClass: "w-16 sm:w-24 lg:w-28",
-    rotate: -14,
-    lagY: 160,
+    src: "/assets/hero/lotus-biscoff-angle.avif",
+    alt: "Angled Lotus Biscoff cookie",
+    positionClass: "top-[10%] left-[2%] sm:left-[7%]",
+    sizeClass: "w-26 sm:w-36 lg:w-48",
+    layerClass: "z-20",
+    rotate: -18,
+    deltaRotate: 12,
+    lagY: 240,
   },
   {
-    src: "/assets/best_sellers/red-velvet-hover.avif",
-    alt: "Red velvet cookie halves",
-    positionClass: "hidden md:block top-[21%] left-[23%]",
-    sizeClass: "w-16 lg:w-20",
-    rotate: 12,
-    lagY: 220,
-    blurClass: "blur-[1px]",
-  },
-  {
-    src: "/assets/best_sellers/lotus-biscoff.avif",
-    alt: "Lotus Biscoff cookie",
-    positionClass: "top-[10%] right-[6%] sm:right-[13%]",
-    sizeClass: "w-16 sm:w-24 lg:w-28",
-    rotate: 14,
-    lagY: 180,
-  },
-  {
-    src: "/assets/best_sellers/red-velvet.avif",
-    alt: "Red velvet white chocolate cookie",
-    positionClass: "top-[47%] -left-4 sm:left-[3%]",
-    sizeClass: "w-16 sm:w-24 lg:w-28",
-    rotate: -8,
-    lagY: 140,
+    src: "/assets/hero/red-velvet-angle.avif",
+    alt: "Angled Red Velvet white chocolate cookie",
+    positionClass: "bottom-[6%] -left-4 sm:left-[3%]",
+    sizeClass: "w-28 sm:w-40 lg:w-52",
+    layerClass: "z-20",
+    rotate: 16,
+    deltaRotate: -10,
+    lagY: 260,
   },
   {
     src: "/assets/best_sellers/choco-chip-hover.avif",
-    alt: "Gooey chocolate chip cookie halves",
-    positionClass: "top-[43%] -right-4 sm:right-[3%]",
-    sizeClass: "w-18 sm:w-24 lg:w-28",
-    rotate: 16,
-    lagY: 190,
+    alt: "Gooey stacked chocolate chip cookie halves",
+    positionClass: "bottom-[7%] -right-3 sm:right-[4%]",
+    sizeClass: "w-28 sm:w-40 lg:w-48",
+    layerClass: "z-20",
+    rotate: -14,
+    deltaRotate: 10,
+    lagY: 250,
+  },
+
+  // Midground cookies (z-0, medium scale, framing headline)
+  {
+    src: "/assets/best_sellers/choco-chip.avif",
+    alt: "Chocolate chip cookie",
+    positionClass: "top-[9%] right-[4%] sm:right-[10%]",
+    sizeClass: "w-20 sm:w-28 lg:w-36",
+    layerClass: "z-0",
+    rotate: 22,
+    deltaRotate: -14,
+    lagY: 185,
   },
   {
     src: "/assets/best_sellers/lotus-biscoff-hover.avif",
-    alt: "Broken Lotus Biscoff cookie",
-    positionClass: "bottom-[12%] left-[4%] sm:left-[10%]",
-    sizeClass: "w-20 sm:w-28 lg:w-32",
-    rotate: 12,
-    lagY: 150,
+    alt: "Broken Lotus Biscoff caramel cookie",
+    positionClass: "top-[44%] -right-4 sm:right-[2%]",
+    sizeClass: "w-22 sm:w-32 lg:w-38",
+    layerClass: "z-0",
+    rotate: 18,
+    deltaRotate: -12,
+    lagY: 175,
   },
   {
-    src: "/assets/best_sellers/choco-chip.avif",
-    alt: "Chunky chocolate chip cookie",
-    positionClass: "hidden md:block bottom-[8%] right-[21%]",
-    sizeClass: "w-18 lg:w-24",
+    src: "/assets/best_sellers/red-velvet.avif",
+    alt: "Red velvet cookie",
+    positionClass: "top-[46%] -left-5 sm:left-[1%]",
+    sizeClass: "w-20 sm:w-28 lg:w-34",
+    layerClass: "z-0",
     rotate: -12,
-    lagY: 210,
-    blurClass: "blur-[1px]",
+    deltaRotate: 10,
+    lagY: 165,
   },
+
+  // Background depth cookies (z-0, smaller & softly blurred for depth of field)
   {
     src: "/assets/best_sellers/red-velvet-hover.avif",
-    alt: "Red velvet cookie",
-    positionClass: "bottom-[13%] right-[4%] sm:right-[10%]",
-    sizeClass: "w-18 sm:w-24 lg:w-28",
-    rotate: -8,
-    lagY: 170,
+    alt: "Red velvet cookie halves",
+    positionClass: "hidden md:block top-[20%] left-[25%]",
+    sizeClass: "w-18 lg:w-22",
+    layerClass: "z-0",
+    rotate: 14,
+    deltaRotate: -8,
+    lagY: 120,
+    blurClass: "blur-[1.5px]",
+  },
+  {
+    src: "/assets/hero/lotus-biscoff-angle.avif",
+    alt: "Lotus Biscoff cookie in background",
+    positionClass: "hidden md:block bottom-[16%] right-[24%]",
+    sizeClass: "w-18 lg:w-24",
+    layerClass: "z-0",
+    rotate: -24,
+    deltaRotate: 10,
+    lagY: 130,
+    blurClass: "blur-[1.5px]",
   },
 ];
 
@@ -95,6 +118,12 @@ export function HeroSection() {
     () => {
       const hero = heroRef.current;
       if (!hero) return;
+
+      const cookies = gsap.utils.toArray<HTMLElement>("[data-hero-cookie]", hero);
+      cookies.forEach((cookie) => {
+        const rotate = Number(cookie.dataset.rotate || 0);
+        gsap.set(cookie, { rotation: rotate });
+      });
 
       const prefersReducedMotion = window.matchMedia(
         "(prefers-reduced-motion: reduce)"
@@ -148,14 +177,16 @@ export function HeroSection() {
         );
 
       // 1-second lagged scroll inertia: cookies hold briefly on scroll up/down then catch up smoothly
-      const cookies = gsap.utils.toArray<HTMLElement>("[data-hero-cookie]", hero);
       cookies.forEach((cookie) => {
         const lagY = Number(cookie.dataset.lagY || 160);
+        const rotate = Number(cookie.dataset.rotate || 0);
+        const deltaRotate = Number(cookie.dataset.deltaRotate || 0);
         gsap.fromTo(
           cookie,
-          { y: 0 },
+          { y: 0, rotation: rotate },
           {
             y: lagY,
+            rotation: rotate + deltaRotate,
             ease: "none",
             force3D: true,
             scrollTrigger: {
@@ -178,25 +209,26 @@ export function HeroSection() {
       ref={heroRef}
       className="site-grid relative min-h-svh place-items-center overflow-x-clip bg-plum-violet py-24"
     >
-      {/* Floating Best-Seller Cookies with 1s scroll-lag inertia */}
+      {/* Floating Cookies across depth planes */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+        className="pointer-events-none absolute inset-0 overflow-hidden"
       >
         {FLOATING_COOKIES.map((cookie, idx) => (
           <div
             key={idx}
             data-hero-cookie
             data-lag-y={cookie.lagY}
-            style={{ transform: `rotate(${cookie.rotate}deg)` }}
-            className={`absolute opacity-0 will-change-transform ${cookie.positionClass} ${cookie.sizeClass} ${cookie.blurClass ?? ""}`}
+            data-rotate={cookie.rotate}
+            data-delta-rotate={cookie.deltaRotate}
+            className={`absolute opacity-0 will-change-transform ${cookie.layerClass} ${cookie.positionClass} ${cookie.sizeClass} ${cookie.blurClass ?? ""}`}
           >
             <Image
               src={cookie.src}
               alt={cookie.alt}
               width={640}
               height={640}
-              sizes="(max-width: 640px) 80px, 128px"
+              sizes="(max-width: 640px) 112px, 208px"
               draggable={false}
               className="h-auto w-full select-none"
             />
