@@ -163,12 +163,20 @@ export function CookieClubSection() {
                 className="group relative flex flex-col justify-between rounded-2xl border border-primary bg-white p-5 sm:p-6"
               >
                 {/* Top-Right Bag / Inline Quantity Stepper */}
-                <div className="flex min-h-11 items-center justify-end">
-                  {qty === 0 ? (
+                <div className="relative flex min-h-11 items-center justify-end">
+                  <div
+                    className={`transition-[opacity,transform] duration-400 ease-[cubic-bezier(0.32,0.72,0,1)] will-change-transform ${
+                      qty === 0
+                        ? "pointer-events-auto scale-100 opacity-100"
+                        : "pointer-events-none scale-75 opacity-0"
+                    }`}
+                  >
                     <Button
                       type="button"
                       variant="surface"
                       size="icon"
+                      tabIndex={qty === 0 ? 0 : -1}
+                      aria-hidden={qty > 0}
                       aria-label={`Add ${cookie.name} to bag`}
                       onClick={(e) => {
                         e.stopPropagation();
@@ -178,41 +186,48 @@ export function CookieClubSection() {
                     >
                       <SolidBagIcon className="h-5 w-5 text-primary" />
                     </Button>
-                  ) : (
-                    <div
-                      onClick={(e) => e.stopPropagation()}
-                      className="inline-flex items-center gap-1.5"
+                  </div>
+
+                  <div
+                    onClick={(e) => e.stopPropagation()}
+                    aria-hidden={qty === 0}
+                    className={`absolute top-1/2 right-0 inline-flex origin-right -translate-y-1/2 items-center gap-1.5 transition-[opacity,transform] duration-450 ease-[cubic-bezier(0.32,0.72,0,1)] will-change-transform ${
+                      qty > 0
+                        ? "pointer-events-auto translate-x-0 scale-100 opacity-100"
+                        : "pointer-events-none translate-x-3 scale-75 opacity-0"
+                    }`}
+                  >
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="icon"
+                      tabIndex={qty > 0 ? 0 : -1}
+                      aria-label={`Decrease ${cookie.name} quantity`}
+                      onClick={() => updateQuantity(cookie.id, -1)}
+                      className="h-10 w-10 sm:h-11 sm:w-11"
                     >
-                      <Button
-                        type="button"
-                        variant="secondary"
-                        size="icon"
-                        aria-label={`Decrease ${cookie.name} quantity`}
-                        onClick={() => updateQuantity(cookie.id, -1)}
-                        className="h-10 w-10 sm:h-11 sm:w-11"
-                      >
-                        <Minus className="h-4 w-4 stroke-[2.75] text-primary" aria-hidden="true" />
-                      </Button>
+                      <Minus className="h-4 w-4 stroke-[2.75] text-primary" aria-hidden="true" />
+                    </Button>
 
-                      <span
-                        aria-live="polite"
-                        className="inline-flex h-10 w-8 items-center justify-center font-primary text-2xl leading-none text-primary tabular-nums select-none"
-                      >
-                        {qty}
-                      </span>
+                    <span
+                      aria-live="polite"
+                      className="inline-flex h-10 w-8 items-center justify-center font-primary text-2xl leading-none text-primary tabular-nums select-none"
+                    >
+                      {qty}
+                    </span>
 
-                      <Button
-                        type="button"
-                        variant="plum"
-                        size="icon"
-                        aria-label={`Increase ${cookie.name} quantity`}
-                        onClick={() => updateQuantity(cookie.id, 1)}
-                        className="h-10 w-10 sm:h-11 sm:w-11"
-                      >
-                        <Plus className="h-4 w-4 stroke-[2.75] text-primary" aria-hidden="true" />
-                      </Button>
-                    </div>
-                  )}
+                    <Button
+                      type="button"
+                      variant="plum"
+                      size="icon"
+                      tabIndex={qty > 0 ? 0 : -1}
+                      aria-label={`Increase ${cookie.name} quantity`}
+                      onClick={() => updateQuantity(cookie.id, 1)}
+                      className="h-10 w-10 sm:h-11 sm:w-11"
+                    >
+                      <Plus className="h-4 w-4 stroke-[2.75] text-primary" aria-hidden="true" />
+                    </Button>
+                  </div>
                 </div>
 
                 {/* Cookie Photo Crossfade (Whole -> Broken Gooey Halves on Hover/Tap) */}
