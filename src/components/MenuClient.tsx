@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -11,14 +12,19 @@ import {
 } from "@/data/menu";
 import { Button } from "./Button";
 import { ProductCard } from "./ProductCard";
+import { useLenis } from "./SmoothScroll";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 type FilterValue = "all" | MenuCategoryId;
+const ITEMS_PER_PAGE = 8;
 
 export function MenuClient() {
   const containerRef = useRef<HTMLElement>(null);
+  const gridTopRef = useRef<HTMLDivElement>(null);
+  const lenis = useLenis();
   const [activeFilter, setActiveFilter] = useState<FilterValue>("all");
+  const [currentPage, setCurrentPage] = useState(1);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [quantities, setQuantities] = useState<Record<string, number>>({});
 
@@ -53,13 +59,38 @@ export function MenuClient() {
 
       ScrollTrigger.refresh();
     },
-    { scope: containerRef, dependencies: [activeFilter] }
+    { scope: containerRef, dependencies: [activeFilter, currentPage] }
   );
 
-  const visibleItems =
+  const filteredItems =
     activeFilter === "all"
       ? MENU_ITEMS
       : MENU_ITEMS.filter((item) => item.category === activeFilter);
+
+  const totalPages = Math.max(1, Math.ceil(filteredItems.length / ITEMS_PER_PAGE));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedItems = filteredItems.slice(
+    (safePage - 1) * ITEMS_PER_PAGE,
+    safePage * ITEMS_PER_PAGE
+  );
+
+  const handleFilterChange = (nextFilter: FilterValue) => {
+    setActiveFilter(nextFilter);
+    setCurrentPage(1);
+  };
+
+  const handlePageChange = (page: number) => {
+    const next = Math.max(1, Math.min(totalPages, page));
+    if (next === safePage) return;
+    setCurrentPage(next);
+    if (gridTopRef.current) {
+      if (lenis) {
+        lenis.scrollTo(gridTopRef.current, { offset: -120, duration: 0.65 });
+      } else {
+        gridTopRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+  };
 
   const activeCategory =
     activeFilter === "all"
@@ -90,7 +121,7 @@ export function MenuClient() {
               type="button"
               size="nav"
               variant={activeFilter === "all" ? "secondary" : "surface"}
-              onClick={() => setActiveFilter("all")}
+              onClick={() => handleFilterChange("all")}
               className={
                 activeFilter === "all"
                   ? "border border-primary"
@@ -107,7 +138,7 @@ export function MenuClient() {
                   type="button"
                   size="nav"
                   variant={selected ? "secondary" : "surface"}
-                  onClick={() => setActiveFilter(category.id)}
+                  onClick={() => handleFilterChange(category.id)}
                   className={
                     selected
                       ? "border border-primary"
@@ -122,7 +153,7 @@ export function MenuClient() {
         </div>
 
         {/* Menu Items Grid */}
-        <div className="col-span-4 md:col-span-8 lg:col-span-12">
+        <div ref={gridTopRef} className="col-span-4 md:col-span-8 lg:col-span-12">
           {activeCategory?.note ? (
             <p className="mb-4 text-right font-secondary text-xs font-medium text-primary/70 sm:text-sm">
               {activeCategory.note}
@@ -130,7 +161,7 @@ export function MenuClient() {
           ) : null}
 
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3 lg:gap-6">
-            {visibleItems.map((item) => (
+            {paginatedItems.map((item) => (
               <ProductCard
                 key={item.id}
                 item={item}
@@ -146,6 +177,61 @@ export function MenuClient() {
               />
             ))}
           </div>
+
+          {/* Pagination Controls (8 cards per page) */}
+          {totalPages > 1 ? (
+            <nav
+              aria-label="Menu pagination"
+              className="mt-10 flex items-center justify-center gap-2 sm:mt-12 sm:gap-3"
+            >
+              <Button
+                type="button"
+                size="icon"
+                variant="surface"
+                aria-label="Previous page"
+                disabled={safePage === 1}
+                onClick={() => handlePageChange(safePage - 1)}
+                className="border border-primary/25 disabled:pointer-events-none disabled:opacity-40"
+              >
+                <ChevronLeft className="h-5 w-5 text-primary" aria-hidden="true" />
+              </Button>
+
+              {Array.from({ length: totalPages }, (_, index) => {
+                const page = index + 1;
+                const isCurrent = page === safePage;
+                return (
+                  <Button
+                    key={page}
+                    type="button"
+                    size="icon"
+                    variant={isCurrent ? "secondary" : "surface"}
+                    aria-label={`Page ${page}`}
+                    aria-current={isCurrent ? "page" : undefined}
+                    onClick={() => handlePageChange(page)}
+                    className={`font-primary text-xl ${
+                      isCurrent
+                        ? "border border-primary"
+                        : "border border-primary/25"
+                    }`}
+                  >
+                    {page}
+                  </Button>
+                );
+              })}
+
+              <Button
+                type="button"
+                size="icon"
+                variant="surface"
+                aria-label="Next page"
+                disabled={safePage === totalPages}
+                onClick={() => handlePageChange(safePage + 1)}
+                className="border border-primary/25 disabled:pointer-events-none disabled:opacity-40"
+              >
+                <ChevronRight className="h-5 w-5 text-primary" aria-hidden="true" />
+              </Button>
+            </nav>
+          ) : null}
         </div>
 
         {/* Bottom Bag / Order Action when items are selected */}
