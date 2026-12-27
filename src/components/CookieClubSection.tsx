@@ -141,7 +141,7 @@ export function CookieClubSection() {
           data-club-heading
           className="col-span-4 flex justify-center text-center md:col-span-8 lg:col-span-12"
         >
-          <h2 className="font-primary text-[clamp(3.75rem,11.5vw,9.25rem)] leading-[0.88] tracking-[0.02em] text-primary uppercase">
+          <h2 className="w-full text-center font-primary text-[clamp(4.25rem,17.5vw,13.75rem)] leading-[0.84] tracking-[0.02em] text-primary uppercase whitespace-nowrap">
             Cookie Club
           </h2>
         </div>
