@@ -152,7 +152,7 @@ export function Footer() {
   };
 
   const linkClass =
-    "inline-block py-0.5 select-none touch-manipulation transition-[transform,color] duration-250 ease-out hover:translate-x-1 hover:text-secondary";
+    "relative inline-block py-0.5 select-none touch-manipulation after:pointer-events-none after:absolute after:bottom-0 after:left-0 after:h-[1.5px] after:w-full after:origin-left after:scale-x-0 after:bg-primary after:transition-transform after:duration-300 after:ease-out hover:after:scale-x-100";
 
   return (
     <footer
@@ -208,7 +208,7 @@ export function Footer() {
                       onPointerDown={(e) => animateButtonSquash(e.currentTarget)}
                       onPointerCancel={(e) => animateButtonRelease(e.currentTarget)}
                       onClick={(e) => animateButtonPress(e.currentTarget)}
-                      className="inline-flex items-center justify-center p-1 text-primary select-none touch-manipulation transition-[transform,color] duration-300 ease-out hover:-translate-y-1 hover:scale-110 hover:text-secondary"
+                      className="relative inline-flex h-11 w-11 items-center justify-center rounded-full text-primary select-none touch-manipulation after:pointer-events-none after:absolute after:inset-0 after:rounded-full after:border after:border-primary after:scale-75 after:opacity-0 after:transition-[transform,opacity] after:duration-250 after:ease-out hover:after:scale-100 hover:after:opacity-100"
                     >
                       {item.icon}
                     </a>
@@ -255,7 +255,7 @@ export function Footer() {
                 onPointerDown={(e) => animateButtonSquash(e.currentTarget)}
                 onPointerCancel={(e) => animateButtonRelease(e.currentTarget)}
                 onClick={(e) => animateButtonPress(e.currentTarget)}
-                className="inline-block select-none touch-manipulation transition-colors duration-250 ease-out hover:text-secondary"
+                className="relative inline-block select-none touch-manipulation after:pointer-events-none after:absolute after:bottom-0 after:left-0 after:h-[1.5px] after:w-full after:origin-left after:scale-x-0 after:bg-primary after:transition-transform after:duration-300 after:ease-out hover:after:scale-x-100"
               >
                 kairos.artifex
               </a>
