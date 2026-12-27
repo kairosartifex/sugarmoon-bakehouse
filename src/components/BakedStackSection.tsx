@@ -5,83 +5,11 @@ import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
+import { buildOrganicWavePath } from "@/lib/wavePath";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
-interface WavePoint {
-  x: number;
-  y: number;
-}
-
-const BASE_ORGANIC_POINTS: WavePoint[] = [
-  { x: 0, y: 82 },
-  { x: 180, y: 18 }, // big tall crest
-  { x: 420, y: 134 }, // deep wide trough
-  { x: 660, y: 48 }, // smaller gentle crest
-  { x: 880, y: 118 }, // medium trough
-  { x: 1130, y: 22 }, // broad tall crest
-  { x: 1320, y: 136 }, // deep trough
-];
-
-function buildOrganicWavePath(
-  points: WavePoint[],
-  periodWidth = 1440,
-  height = 160,
-  invert = false
-) {
-  const n = points.length;
-  const mapped = points.map((p) => ({
-    x: p.x,
-    y: invert ? height - p.y : p.y,
-  }));
-
-  // Repeat pattern twice (0..2880) for seamless scroll scrubbing
-  const extended: WavePoint[] = [];
-  for (let rep = 0; rep < 2; rep++) {
-    for (let i = 0; i < n; i++) {
-      extended.push({
-        x: mapped[i].x + rep * periodWidth,
-        y: mapped[i].y,
-      });
-    }
-  }
-  extended.push({ x: periodWidth * 2, y: mapped[0].y });
-
-  const totalPts = extended.length;
-  const clampY = (y: number) => Math.max(2, Math.min(height - 2, y));
-
-  const getTangent = (idx: number) => {
-    const prev = idx === 0
-      ? { x: mapped[n - 1].x - periodWidth, y: mapped[n - 1].y }
-      : extended[idx - 1];
-    const next = idx === totalPts - 1
-      ? { x: periodWidth * 2 + mapped[1].x, y: mapped[1].y }
-      : extended[idx + 1];
-    return {
-      x: (next.x - prev.x) / 6,
-      y: (next.y - prev.y) / 6,
-    };
-  };
-
-  const segments: string[] = [`M${extended[0].x},${extended[0].y}`];
-  for (let i = 0; i < totalPts - 1; i++) {
-    const p0 = extended[i];
-    const p1 = extended[i + 1];
-    const t0 = getTangent(i);
-    const t1 = getTangent(i + 1);
-    const c1x = (p0.x + t0.x).toFixed(1);
-    const c1y = clampY(p0.y + t0.y).toFixed(1);
-    const c2x = (p1.x - t1.x).toFixed(1);
-    const c2y = clampY(p1.y - t1.y).toFixed(1);
-    segments.push(`C${c1x},${c1y} ${c2x},${c2y} ${p1.x},${p1.y}`);
-  }
-
-  segments.push(`L${periodWidth * 2},${height + 2} L0,${height + 2} Z`);
-  return segments.join(" ");
-}
-
-const TOP_WAVE_PATH = buildOrganicWavePath(BASE_ORGANIC_POINTS, 1440, 160, false);
-const BOTTOM_WAVE_PATH = buildOrganicWavePath(BASE_ORGANIC_POINTS, 1440, 160, true);
+const TOP_WAVE_PATH = buildOrganicWavePath();
 
 const MARQUEE_ROWS = [
   {
@@ -106,7 +34,6 @@ export function BakedStackSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const mascotRef = useRef<HTMLDivElement>(null);
   const topWaveRef = useRef<HTMLDivElement>(null);
-  const bottomWaveRef = useRef<HTMLDivElement>(null);
 
   useGSAP(
     () => {
@@ -175,24 +102,6 @@ export function BakedStackSection() {
         );
       }
 
-      if (bottomWaveRef.current) {
-        gsap.fromTo(
-          bottomWaveRef.current,
-          { xPercent: -30 },
-          {
-            xPercent: 0,
-            ease: "none",
-            force3D: true,
-            scrollTrigger: {
-              trigger: section,
-              start: "top bottom",
-              end: "bottom top",
-              scrub: scrubAmount,
-            },
-          }
-        );
-      }
-
       ScrollTrigger.refresh();
     },
     { scope: sectionRef }
@@ -203,7 +112,7 @@ export function BakedStackSection() {
       id="baked-stack"
       ref={sectionRef}
       aria-label="Sugarmoon Bakehouse signature cookie, brownie, and brookie stack"
-      className="relative z-10 flex min-h-svh w-full flex-col justify-between overflow-x-clip bg-surface text-primary"
+      className="relative z-10 flex min-h-svh w-full flex-col justify-between overflow-x-clip bg-surface pb-20 text-primary sm:pb-28 lg:pb-32"
     >
       {/* Top wave transitioning from WhySugarmoonSection (#FFE533) into light White Lilac (#FAF5FA) */}
       <div className="relative -mt-px w-full overflow-hidden bg-secondary leading-none">
@@ -253,20 +162,6 @@ export function BakedStackSection() {
               className="h-auto w-full select-none"
             />
           </div>
-        </div>
-      </div>
-
-      {/* Bottom wave transitioning from White Lilac (#FAF5FA) into Plum Violet (#D2AAF0) */}
-      <div className="relative -mb-px w-full overflow-hidden bg-surface leading-none">
-        <div ref={bottomWaveRef} className="w-[200%] will-change-transform">
-          <svg
-            viewBox="0 0 2880 160"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-            className="block h-14 w-full sm:h-20 md:h-28 lg:h-32"
-          >
-            <path d={BOTTOM_WAVE_PATH} fill="var(--plum-violet)" />
-          </svg>
         </div>
       </div>
     </section>

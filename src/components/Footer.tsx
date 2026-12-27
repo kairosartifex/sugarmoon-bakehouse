@@ -10,9 +10,12 @@ import {
   animateButtonRelease,
   animateButtonSquash,
 } from "@/lib/buttonMotion";
+import { BASE_ORGANIC_POINTS, buildOrganicWavePath } from "@/lib/wavePath";
 import { usePageTransition } from "./PageTransitionContext";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
+
+const FOOTER_WAVE_PATH = buildOrganicWavePath(BASE_ORGANIC_POINTS, 1440, 160, true);
 
 const NAV_LINKS = [
   { label: "Home", href: "/" },
@@ -81,6 +84,7 @@ export function Footer() {
   const footerRef = useRef<HTMLElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);
   const wordmarkRef = useRef<HTMLDivElement>(null);
+  const topWaveRef = useRef<HTMLDivElement>(null);
   const { navigate, prefetch } = usePageTransition();
 
   useGSAP(
@@ -129,6 +133,24 @@ export function Footer() {
         );
       }
 
+      if (topWaveRef.current) {
+        gsap.fromTo(
+          topWaveRef.current,
+          { xPercent: -30 },
+          {
+            xPercent: 0,
+            ease: "none",
+            force3D: true,
+            scrollTrigger: {
+              trigger: footer,
+              start: "top bottom",
+              end: "bottom top",
+              scrub: scrubAmount,
+            },
+          }
+        );
+      }
+
       ScrollTrigger.refresh();
     },
     { scope: footerRef }
@@ -158,12 +180,29 @@ export function Footer() {
     <footer
       ref={footerRef}
       aria-label="Site footer"
-      className="relative w-full overflow-hidden bg-plum-violet text-primary"
+      className="relative z-20 w-full bg-plum-violet text-primary"
     >
+      {/* Top scroll-animated wave overlapping the section above across all pages */}
       <div
-        ref={innerRef}
-        className="flex flex-col pt-20 will-change-transform sm:pt-28 lg:pt-36"
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 -top-14 h-14 overflow-hidden bg-transparent leading-none sm:-top-20 sm:h-20 md:-top-28 md:h-28 lg:-top-32 lg:h-32"
       >
+        <div ref={topWaveRef} className="h-full w-[200%] will-change-transform">
+          <svg
+            viewBox="0 0 2880 160"
+            preserveAspectRatio="none"
+            className="block h-full w-full"
+          >
+            <path d={FOOTER_WAVE_PATH} fill="var(--plum-violet)" />
+          </svg>
+        </div>
+      </div>
+
+      <div className="overflow-hidden">
+        <div
+          ref={innerRef}
+          className="flex flex-col pt-14 will-change-transform sm:pt-20 lg:pt-24"
+        >
         <div className="site-grid">
           {/* 3 Link Columns: Left (Navigation), Middle (Connect Icons), Right (Legal) */}
           <div className="col-span-4 grid grid-cols-2 gap-x-8 gap-y-10 md:col-span-8 md:flex md:items-start md:justify-between lg:col-span-12">
@@ -272,6 +311,7 @@ export function Footer() {
             Sugarmoon
           </p>
         </div>
+      </div>
       </div>
     </footer>
   );
