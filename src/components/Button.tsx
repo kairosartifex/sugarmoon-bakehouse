@@ -7,7 +7,60 @@ import {
   animateButtonRelease,
   animateButtonSquash,
 } from "@/lib/buttonMotion";
+import { BASE_ORGANIC_POINTS, buildOrganicWavePath } from "@/lib/wavePath";
 import { usePageTransition } from "./PageTransitionContext";
+
+const CTA_TOP_WAVE = buildOrganicWavePath(BASE_ORGANIC_POINTS, 1440, 160, true);
+const CTA_BOTTOM_WAVE = buildOrganicWavePath(BASE_ORGANIC_POINTS, 1440, 160, false);
+
+function CtaContent({
+  size,
+  variant,
+  children,
+}: {
+  size: ButtonSize;
+  variant: ButtonVariant;
+  children: React.ReactNode;
+}) {
+  if (size !== "md") return <>{children}</>;
+
+  const waveFill =
+    variant === "secondary" ? "var(--grape-violet)" : "var(--yellow-jasmine)";
+  const hoverTextClass =
+    variant === "secondary"
+      ? "group-hover/cta:text-white-lilac"
+      : "group-hover/cta:text-primary";
+
+  return (
+    <>
+      {/* Top & bottom opposing organic waves that slide and meet on hover */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 overflow-hidden rounded-full"
+      >
+        <svg
+          viewBox="0 0 2880 160"
+          preserveAspectRatio="none"
+          className="absolute top-0 left-0 h-[68%] w-[200%] -translate-y-full rotate-180 transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] will-change-transform group-hover/cta:-translate-x-1/4 group-hover/cta:translate-y-0"
+        >
+          <path d={CTA_TOP_WAVE} fill={waveFill} />
+        </svg>
+        <svg
+          viewBox="0 0 2880 160"
+          preserveAspectRatio="none"
+          className="absolute bottom-0 right-0 h-[68%] w-[200%] translate-y-full transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] will-change-transform group-hover/cta:translate-x-1/4 group-hover/cta:translate-y-0"
+        >
+          <path d={CTA_BOTTOM_WAVE} fill={waveFill} />
+        </svg>
+      </span>
+      <span
+        className={`relative z-10 transition-colors duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] ${hoverTextClass}`}
+      >
+        {children}
+      </span>
+    </>
+  );
+}
 
 type ButtonVariant = "primary" | "secondary" | "surface" | "plum" | "ghost";
 type ButtonSize = "md" | "icon" | "nav" | "mobileNav";
@@ -60,8 +113,10 @@ export function Button({
   const btnRef = useRef<HTMLButtonElement>(null);
   const { navigate, prefetch } = usePageTransition();
 
+  const ctaClasses = size === "md" ? "group/cta relative overflow-hidden" : "";
+
   const classes =
-    `inline-flex items-center justify-center rounded-full select-none touch-manipulation transition-colors duration-300 ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${className}`.trim();
+    `inline-flex items-center justify-center rounded-full select-none touch-manipulation transition-colors duration-300 ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${ctaClasses} ${className}`.trim();
 
   if ("href" in props && props.href !== undefined) {
     const {
@@ -116,7 +171,9 @@ export function Button({
         className={classes}
         {...rest}
       >
-        {children}
+        <CtaContent size={size} variant={variant}>
+          {children}
+        </CtaContent>
       </Link>
     );
   }
@@ -152,7 +209,9 @@ export function Button({
       className={classes}
       {...rest}
     >
-      {children}
+      <CtaContent size={size} variant={variant}>
+        {children}
+      </CtaContent>
     </button>
   );
 }
