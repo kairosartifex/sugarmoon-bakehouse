@@ -6,6 +6,7 @@ import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { Menu, X } from "lucide-react";
 import { Button } from "./Button";
+import { useCart } from "./CartContext";
 import { usePageTransition } from "./PageTransitionContext";
 
 gsap.registerPlugin(useGSAP);
@@ -42,6 +43,7 @@ export function SolidBagIcon({ className }: { className?: string }) {
 export function Navbar() {
   const pathname = usePathname();
   const { pendingPath } = usePageTransition();
+  const { totalCount } = useCart();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const currentPath = pendingPath ?? pathname;
@@ -177,10 +179,19 @@ export function Navbar() {
               href="/bag"
               variant={currentPath === "/bag" ? "primary" : "surface"}
               size="icon"
-              aria-label="Shopping bag"
+              aria-label={`Shopping bag${totalCount > 0 ? `, ${totalCount} items` : ""}`}
               aria-current={currentPath === "/bag" ? "page" : undefined}
+              className="relative overflow-visible"
             >
               <SolidBagIcon className="h-6 w-6" />
+              <span
+                aria-hidden={totalCount === 0}
+                className={`pointer-events-none absolute -top-1.5 -right-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full border border-primary bg-secondary px-1 font-secondary text-[11px] font-semibold leading-none text-primary tabular-nums transition-[opacity,transform] duration-400 ease-[cubic-bezier(0.32,0.72,0,1)] will-change-transform ${
+                  totalCount > 0 ? "scale-100 opacity-100" : "scale-0 opacity-0"
+                }`}
+              >
+                {totalCount > 99 ? "99+" : totalCount}
+              </span>
             </Button>
           </div>
         </nav>
@@ -256,12 +267,20 @@ export function Navbar() {
               href="/bag"
               variant={currentPath === "/bag" ? "primary" : "surface"}
               size="icon"
-              aria-label="Shopping bag"
+              aria-label={`Shopping bag${totalCount > 0 ? `, ${totalCount} items` : ""}`}
               aria-current={currentPath === "/bag" ? "page" : undefined}
               onClick={() => setMobileOpen(false)}
-              className="pointer-events-auto h-12 w-12 shadow-[2px_8px_12px_oklch(29.76%_0.1063_308.03/0.08)] sm:h-12 sm:w-12"
+              className="pointer-events-auto relative h-12 w-12 overflow-visible shadow-[2px_8px_12px_oklch(29.76%_0.1063_308.03/0.08)] sm:h-12 sm:w-12"
             >
               <SolidBagIcon className="h-5 w-5 sm:h-6 sm:w-6" />
+              <span
+                aria-hidden={totalCount === 0}
+                className={`pointer-events-none absolute -top-1 -right-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full border border-primary bg-secondary px-1 font-secondary text-[11px] font-semibold leading-none text-primary tabular-nums transition-[opacity,transform] duration-400 ease-[cubic-bezier(0.32,0.72,0,1)] will-change-transform ${
+                  totalCount > 0 ? "scale-100 opacity-100" : "scale-0 opacity-0"
+                }`}
+              >
+                {totalCount > 99 ? "99+" : totalCount}
+              </span>
             </Button>
           </div>
         </div>

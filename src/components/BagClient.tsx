@@ -9,7 +9,6 @@ import {
   MessageCircle,
   Minus,
   Plus,
-  ShieldCheck,
 } from "lucide-react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
@@ -38,7 +37,7 @@ export function BagClient() {
   const [authBusy, setAuthBusy] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
 
-  // Delivery & Bakery Instructions (auto-filled from HttpOnly session cookie)
+  // Delivery & Bakery Instructions (auto-fetched from HttpOnly cookie)
   const [name, setName] = useState("");
   const [address, setAddress] = useState("");
   const [instructions, setInstructions] = useState("");
@@ -49,7 +48,6 @@ export function BagClient() {
     summaryLines: string[];
   } | null>(null);
 
-  // Auto-fetch user details & address from HttpOnly session cookie on mount
   useEffect(() => {
     let active = true;
     (async () => {
@@ -68,7 +66,7 @@ export function BagClient() {
           setInstructions(data.user.instructions);
         }
       } catch {
-        // Ignore network errors on initial check
+        // Ignore initial network errors
       } finally {
         if (active) setSessionLoading(false);
       }
@@ -87,11 +85,11 @@ export function BagClient() {
 
       gsap.fromTo(
         "[data-bag-panel]",
-        { y: 20, opacity: 0 },
+        { y: 24, opacity: 0 },
         {
           y: 0,
           opacity: 1,
-          duration: 0.55,
+          duration: 0.6,
           stagger: 0.08,
           ease: EASE_SMOOTH,
           force3D: true,
@@ -114,7 +112,6 @@ export function BagClient() {
       });
       const data = (await res.json()) as {
         sent?: boolean;
-        phone?: string;
         demoCode?: string;
         error?: string;
       };
@@ -142,7 +139,6 @@ export function BagClient() {
         body: JSON.stringify({ phone: phoneInput, otp: otpInput }),
       });
       const data = (await res.json()) as {
-        authenticated?: boolean;
         user?: UserProfile;
         error?: string;
       };
@@ -215,9 +211,8 @@ export function BagClient() {
       `Name: ${name}`,
       `WhatsApp: ${user.phone}`,
       `Address: ${address}`,
-      instructions ? `Bakery Instructions: ${instructions}` : "",
+      instructions ? `Bakery Note: ${instructions}` : "",
       "",
-      "Items:",
       ...orderSnapshot.summaryLines,
       `Total: ${orderSnapshot.total} ₹`,
     ].filter(Boolean);
@@ -230,58 +225,58 @@ export function BagClient() {
       className="min-h-svh w-full overflow-x-clip bg-surface pt-28 pb-36 text-primary sm:pt-32 sm:pb-44 xl:pt-36"
     >
       <div className="site-grid gap-y-8 sm:gap-y-10">
-        {/* Header & 2-Step Zomato-Style Progress */}
+        {/* Heading + Clean Step Strip */}
         <div className="col-span-4 flex flex-col items-center text-center md:col-span-8 lg:col-span-12">
           <h1 className="w-full text-center font-primary text-[clamp(3.75rem,13vw,10rem)] leading-[0.86] tracking-[0.02em] text-primary uppercase">
             Your <span className="text-border">Bag</span>
           </h1>
 
           {!orderSnapshot && totalCount > 0 ? (
-            <div className="mt-6 inline-flex items-center gap-2 rounded-full border border-primary/25 bg-white p-1.5">
+            <div className="mt-5 flex items-center gap-6 font-primary text-2xl tracking-wide uppercase">
               <button
                 type="button"
                 onClick={() => setStep(1)}
-                className={`rounded-full px-4 py-1.5 font-primary text-lg tracking-wide uppercase transition-colors duration-300 ${
+                className={`border-b-2 pb-1 transition-colors duration-300 ${
                   step === 1
-                    ? "bg-secondary text-primary"
-                    : "text-primary/65 hover:text-primary"
+                    ? "border-primary text-primary"
+                    : "border-transparent text-primary/45 hover:text-primary"
                 }`}
               >
-                1. Review Bag
+                01. Bag
               </button>
+              <span className="text-primary/30">/</span>
               <button
                 type="button"
                 onClick={() => setStep(2)}
-                className={`rounded-full px-4 py-1.5 font-primary text-lg tracking-wide uppercase transition-colors duration-300 ${
+                className={`border-b-2 pb-1 transition-colors duration-300 ${
                   step === 2
-                    ? "bg-secondary text-primary"
-                    : "text-primary/65 hover:text-primary"
+                    ? "border-primary text-primary"
+                    : "border-transparent text-primary/45 hover:text-primary"
                 }`}
               >
-                2. Delivery &amp; Confirm
+                02. Delivery
               </button>
             </div>
           ) : null}
         </div>
 
-        {/* Order Confirmed State */}
+        {/* Confirmed Order */}
         {orderSnapshot ? (
           <div
             data-bag-panel
-            className="col-span-4 mx-auto w-full max-w-2xl rounded-3xl border border-primary bg-white p-6 text-center sm:p-10 md:col-span-8 lg:col-span-12"
+            className="col-span-4 mx-auto w-full max-w-xl rounded-3xl border border-primary bg-white p-7 text-center sm:p-10 md:col-span-8 lg:col-span-12"
           >
             <CheckCircle2 className="mx-auto h-12 w-12 text-primary" aria-hidden="true" />
             <h2 className="mt-4 font-primary text-4xl tracking-wide text-primary uppercase sm:text-5xl">
-              Order Ready ({orderSnapshot.orderId})
+              Order Confirmed ({orderSnapshot.orderId})
             </h2>
-            <p className="mt-2 font-secondary text-sm leading-relaxed text-primary/80 sm:text-base">
-              Your details and delivery address are saved securely in an HttpOnly cookie
-              for one-tap checkout next time. Tap below to send your order straight to
-              our kitchen on WhatsApp.
+            <p className="mt-2 font-secondary text-sm leading-relaxed text-primary/75 sm:text-base">
+              Your name, WhatsApp number, and address are saved for one-tap checkout next
+              time. Send your order straight to our kitchen below.
             </p>
 
-            <div className="mt-6 rounded-2xl border border-primary/20 bg-surface p-4 text-left font-secondary text-sm text-primary">
-              <p className="font-medium">
+            <div className="mt-6 rounded-2xl bg-surface p-5 text-left font-secondary text-sm text-primary">
+              <p className="font-semibold">
                 {name} • {user?.phone}
               </p>
               <p className="mt-1 text-primary/80">{address}</p>
@@ -293,7 +288,7 @@ export function BagClient() {
                   <li key={line}>{line}</li>
                 ))}
               </ul>
-              <p className="mt-3 border-t border-primary/15 pt-2 font-primary text-2xl tracking-wide uppercase">
+              <p className="mt-3 border-t border-primary/15 pt-2.5 font-primary text-2xl tracking-wide uppercase">
                 Total: {orderSnapshot.total} ₹
               </p>
             </div>
@@ -306,140 +301,139 @@ export function BagClient() {
                 className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-secondary px-8 font-primary text-2xl tracking-wide text-primary uppercase transition-transform active:scale-95"
               >
                 <MessageCircle className="h-5 w-5" aria-hidden="true" />
-                Confirm On WhatsApp
+                Send On WhatsApp
               </a>
               <Button href="/menu" variant="primary">
-                Order More
+                Back To Menu
               </Button>
             </div>
           </div>
         ) : totalCount === 0 ? (
-          /* Empty Bag State */
+          /* Empty State */
           <div
             data-bag-panel
-            className="col-span-4 mx-auto flex w-full max-w-xl flex-col items-center rounded-3xl border border-primary bg-white p-8 text-center sm:p-12 md:col-span-8 lg:col-span-12"
+            className="col-span-4 mx-auto flex w-full max-w-lg flex-col items-center rounded-3xl border border-primary bg-white p-8 text-center sm:p-12 md:col-span-8 lg:col-span-12"
           >
             <h2 className="font-primary text-4xl tracking-wide text-primary uppercase sm:text-5xl">
-              Your Bag Is Empty
+              Nothing In Your Bag Yet
             </h2>
-            <p className="mt-2 max-w-md font-secondary text-sm text-primary/75 sm:text-base">
-              Add freshly baked cookies, brownies, brookies, or Korean cream cheese
-              buns from our menu to start your order.
+            <p className="mt-2 font-secondary text-sm text-primary/75 sm:text-base">
+              Pick your favourites from our 100% eggless cookies, brownies, brookies, and
+              Korean buns.
             </p>
             <Button href="/menu" variant="secondary" className="mt-6">
-              Explore Menu
+              Browse Menu
             </Button>
           </div>
         ) : step === 1 ? (
-          /* STEP 1: Bag Items + Bakery Instructions */
+          /* STEP 1: Unified Item List + Bill Card */
           <>
             <div
               data-bag-panel
-              className="col-span-4 flex flex-col gap-4 md:col-span-8 lg:col-span-7"
+              className="col-span-4 rounded-3xl border border-primary bg-white p-5 sm:p-7 md:col-span-8 lg:col-span-7"
             >
-              {bagItems.map(({ item, qty, lineTotal }) => (
-                <article
-                  key={item.id}
-                  className="flex items-center justify-between gap-4 rounded-2xl border border-primary bg-white p-4 sm:p-5"
-                >
-                  <div className="flex items-center gap-4">
-                    <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-surface sm:h-20 sm:w-20">
-                      <Image
-                        src={item.image}
-                        alt={item.alt}
-                        fill
-                        sizes="80px"
-                        draggable={false}
-                        className={
-                          item.isPhotoFill
-                            ? "object-cover object-center"
-                            : "object-contain object-center p-1.5"
-                        }
-                      />
+              <div className="divide-y divide-primary/15">
+                {bagItems.map(({ item, qty, lineTotal }) => (
+                  <div
+                    key={item.id}
+                    className="flex items-center justify-between gap-4 py-4 first:pt-0 last:pb-0"
+                  >
+                    <div className="flex min-w-0 items-center gap-3.5 sm:gap-4">
+                      <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-surface sm:h-18 sm:w-18">
+                        <Image
+                          src={item.image}
+                          alt={item.alt}
+                          fill
+                          sizes="72px"
+                          draggable={false}
+                          className={
+                            item.isPhotoFill
+                              ? "object-cover object-center"
+                              : "object-contain object-center p-1.5"
+                          }
+                        />
+                      </div>
+                      <div className="min-w-0">
+                        <h2 className="truncate font-primary text-2xl leading-tight tracking-wide text-primary uppercase">
+                          {item.name}
+                        </h2>
+                        <p className="font-secondary text-xs text-primary/65 sm:text-sm">
+                          {item.price}
+                        </p>
+                      </div>
                     </div>
-                    <div>
-                      <h2 className="font-primary text-2xl leading-tight tracking-wide text-primary uppercase sm:text-[26px]">
-                        {item.name}
-                      </h2>
-                      <p className="font-secondary text-xs text-primary/70 sm:text-sm">
-                        {item.price} each
-                      </p>
-                    </div>
-                  </div>
 
-                  <div className="flex flex-col items-end gap-2">
-                    <div className="inline-flex items-center gap-1.5">
-                      <Button
-                        type="button"
-                        variant="secondary"
-                        size="icon"
-                        aria-label={`Decrease ${item.name} quantity`}
-                        onClick={() => updateQuantity(item.id, -1)}
-                        className="h-9 w-9 sm:h-10 sm:w-10"
-                      >
-                        <Minus className="h-4 w-4 stroke-[2.75] text-primary" aria-hidden="true" />
-                      </Button>
+                    <div className="flex shrink-0 items-center gap-3 sm:gap-5">
+                      <div className="inline-flex items-center gap-1">
+                        <Button
+                          type="button"
+                          variant="secondary"
+                          size="icon"
+                          aria-label={`Decrease ${item.name} quantity`}
+                          onClick={() => updateQuantity(item.id, -1)}
+                          className="h-9 w-9"
+                        >
+                          <Minus className="h-4 w-4 stroke-[2.75] text-primary" aria-hidden="true" />
+                        </Button>
 
-                      <span className="inline-flex h-9 w-7 items-center justify-center font-primary text-2xl leading-none text-primary tabular-nums select-none">
-                        {qty}
+                        <span className="inline-flex h-9 w-7 items-center justify-center font-primary text-2xl leading-none text-primary tabular-nums select-none">
+                          {qty}
+                        </span>
+
+                        <Button
+                          type="button"
+                          variant="plum"
+                          size="icon"
+                          aria-label={`Increase ${item.name} quantity`}
+                          onClick={() => updateQuantity(item.id, 1)}
+                          className="h-9 w-9"
+                        >
+                          <Plus className="h-4 w-4 stroke-[2.75] text-primary" aria-hidden="true" />
+                        </Button>
+                      </div>
+
+                      <span className="w-16 text-right font-secondary text-sm font-semibold whitespace-nowrap text-primary sm:text-base">
+                        {lineTotal} ₹
                       </span>
-
-                      <Button
-                        type="button"
-                        variant="plum"
-                        size="icon"
-                        aria-label={`Increase ${item.name} quantity`}
-                        onClick={() => updateQuantity(item.id, 1)}
-                        className="h-9 w-9 sm:h-10 sm:w-10"
-                      >
-                        <Plus className="h-4 w-4 stroke-[2.75] text-primary" aria-hidden="true" />
-                      </Button>
                     </div>
-
-                    <span className="font-secondary text-sm font-medium text-primary sm:text-base">
-                      {lineTotal} ₹
-                    </span>
                   </div>
-                </article>
-              ))}
+                ))}
+              </div>
 
-              {/* Bakery Instructions */}
-              <div className="rounded-2xl border border-primary bg-white p-5">
+              {/* Inline Kitchen Note */}
+              <div className="mt-5 border-t border-primary/15 pt-5">
                 <label
                   htmlFor="bakery-instructions"
-                  className="block font-primary text-2xl tracking-wide text-primary uppercase"
+                  className="block font-primary text-xl tracking-wide text-primary uppercase"
                 >
                   Instructions For The Bakery
                 </label>
-                <textarea
+                <input
                   id="bakery-instructions"
-                  rows={2}
+                  type="text"
                   value={instructions}
                   onChange={(e) => setInstructions(e.target.value)}
-                  placeholder="Warm before packing, gift note message, or delivery timing..."
-                  className="mt-2 w-full resize-none rounded-xl border border-primary/25 bg-surface p-3 font-secondary text-sm text-ink placeholder:text-ink/40 focus:border-primary focus:outline-none sm:text-base"
+                  placeholder="Warm before packing, gift note, delivery timing..."
+                  className="mt-2 h-11 w-full rounded-xl border border-primary/20 bg-surface px-3.5 font-secondary text-sm text-ink placeholder:text-ink/40 focus:border-primary focus:outline-none"
                 />
               </div>
             </div>
 
-            {/* Step 1 Bill Summary */}
-            <div
-              data-bag-panel
-              className="col-span-4 md:col-span-8 lg:col-span-5"
-            >
-              <div className="rounded-2xl border border-primary bg-white p-6 sm:p-7">
+            {/* Bill Card */}
+            <div data-bag-panel className="col-span-4 md:col-span-8 lg:col-span-5">
+              <div className="rounded-3xl border border-primary bg-white p-6 sm:p-7">
                 <h2 className="font-primary text-3xl tracking-wide text-primary uppercase">
-                  Order Summary
+                  Bill Details
                 </h2>
 
-                <div className="mt-4 space-y-2.5 border-b border-primary/20 pb-4 font-secondary text-sm text-primary/80 sm:text-base">
+                <div className="mt-4 space-y-2.5 border-b border-primary/15 pb-4 font-secondary text-sm text-primary/80 sm:text-base">
                   <div className="flex justify-between">
-                    <span>Items ({totalCount})</span>
+                    <span>Item Total ({totalCount})</span>
                     <span>{subtotal} ₹</span>
                   </div>
                   <div className="flex justify-between">
                     <span>Fresh Batch Packaging</span>
-                    <span>Included</span>
+                    <span>Free</span>
                   </div>
                 </div>
 
@@ -458,211 +452,53 @@ export function BagClient() {
                   onClick={() => setStep(2)}
                   className="mt-6 w-full"
                 >
-                  Proceed To Checkout
+                  Continue To Delivery
                 </Button>
               </div>
             </div>
           </>
         ) : (
-          /* STEP 2: WhatsApp OTP + Auto-Fetched Address & Confirm */
-          <>
-            <div
-              data-bag-panel
-              className="col-span-4 md:col-span-8 lg:col-span-7"
+          /* STEP 2: Single Clean Delivery & WhatsApp OTP Card */
+          <div
+            data-bag-panel
+            className="col-span-4 mx-auto w-full max-w-2xl rounded-3xl border border-primary bg-white p-6 sm:p-8 md:col-span-8 lg:col-span-12"
+          >
+            <button
+              type="button"
+              onClick={() => setStep(1)}
+              className="inline-flex items-center gap-1.5 font-primary text-xl tracking-wide text-primary uppercase hover:opacity-70"
             >
-              <div className="rounded-2xl border border-primary bg-white p-6 sm:p-8">
-                <div className="flex items-center justify-between gap-4 border-b border-primary/15 pb-4">
-                  <button
-                    type="button"
-                    onClick={() => setStep(1)}
-                    className="inline-flex items-center gap-1.5 font-primary text-xl tracking-wide text-primary uppercase hover:opacity-70"
-                  >
-                    <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                    Back To Bag
-                  </button>
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              Back To Bag ({totalCount} items • {subtotal} ₹)
+            </button>
 
-                  <span className="inline-flex items-center gap-1.5 font-secondary text-xs text-primary/70">
-                    <ShieldCheck className="h-4 w-4 text-primary" aria-hidden="true" />
-                    HttpOnly Cookie Session
-                  </span>
-                </div>
+            {sessionLoading ? (
+              <p className="py-10 text-center font-secondary text-sm text-primary/70">
+                Loading your saved details...
+              </p>
+            ) : !user ? (
+              <div className="mt-6">
+                <h2 className="font-primary text-3xl tracking-wide text-primary uppercase sm:text-4xl">
+                  Quick WhatsApp Verify
+                </h2>
+                <p className="mt-1 font-secondary text-sm text-primary/75">
+                  We remember your name and address automatically for your next order.
+                </p>
 
-                {sessionLoading ? (
-                  <p className="py-10 text-center font-secondary text-sm text-primary/75">
-                    Checking saved WhatsApp session...
-                  </p>
-                ) : !user ? (
-                  /* WhatsApp Phone OTP Login */
-                  <div className="mt-6">
-                    <h2 className="font-primary text-3xl tracking-wide text-primary uppercase sm:text-4xl">
-                      Verify With WhatsApp OTP
-                    </h2>
-                    <p className="mt-1 font-secondary text-sm text-primary/75">
-                      Sign in once with your WhatsApp number. Your name and delivery
-                      address stay saved in a secure HttpOnly cookie.
-                    </p>
-
-                    {!otpSent ? (
-                      <form onSubmit={handleSendOtp} className="mt-5 flex flex-col gap-4">
-                        <div>
-                          <label
-                            htmlFor="wa-phone"
-                            className="block font-primary text-xl tracking-wide text-primary uppercase"
-                          >
-                            WhatsApp Phone Number *
-                          </label>
-                          <div className="mt-1.5 flex items-center gap-2">
-                            <span className="inline-flex h-12 items-center rounded-xl border border-primary/25 bg-surface px-3.5 font-secondary text-sm font-medium text-primary">
-                              +91
-                            </span>
-                            <input
-                              id="wa-phone"
-                              type="tel"
-                              required
-                              inputMode="numeric"
-                              value={phoneInput}
-                              onChange={(e) => setPhoneInput(e.target.value)}
-                              placeholder="99301 67868"
-                              className="h-12 w-full rounded-xl border border-primary/25 bg-surface px-4 font-secondary text-sm text-ink placeholder:text-ink/40 focus:border-primary focus:outline-none sm:text-base"
-                            />
-                          </div>
-                        </div>
-
-                        {authError ? (
-                          <p className="font-secondary text-sm text-red-700">{authError}</p>
-                        ) : null}
-
-                        <Button
-                          type="submit"
-                          variant="secondary"
-                          disabled={authBusy}
-                          className="w-full sm:w-auto"
-                        >
-                          {authBusy ? "Sending..." : "Send WhatsApp OTP"}
-                        </Button>
-                      </form>
-                    ) : (
-                      <form onSubmit={handleVerifyOtp} className="mt-5 flex flex-col gap-4">
-                        <div>
-                          <label
-                            htmlFor="wa-otp"
-                            className="block font-primary text-xl tracking-wide text-primary uppercase"
-                          >
-                            Enter 6-Digit WhatsApp OTP
-                          </label>
-                          {demoHint ? (
-                            <p className="mt-1 font-secondary text-xs text-primary/70">
-                              Preview mode OTP: <span className="font-semibold">{demoHint}</span>
-                            </p>
-                          ) : null}
-                          <input
-                            id="wa-otp"
-                            type="text"
-                            required
-                            inputMode="numeric"
-                            maxLength={6}
-                            value={otpInput}
-                            onChange={(e) => setOtpInput(e.target.value)}
-                            placeholder="123456"
-                            className="mt-1.5 h-12 w-full rounded-xl border border-primary/25 bg-surface px-4 font-secondary text-base tracking-[0.25em] text-ink placeholder:text-ink/40 focus:border-primary focus:outline-none"
-                          />
-                        </div>
-
-                        {authError ? (
-                          <p className="font-secondary text-sm text-red-700">{authError}</p>
-                        ) : null}
-
-                        <div className="flex flex-wrap items-center gap-3">
-                          <Button
-                            type="submit"
-                            variant="secondary"
-                            disabled={authBusy}
-                          >
-                            {authBusy ? "Verifying..." : "Verify & Continue"}
-                          </Button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setOtpSent(false);
-                              setAuthError(null);
-                            }}
-                            className="font-primary text-lg tracking-wide text-primary/75 uppercase hover:text-primary"
-                          >
-                            Change Number
-                          </button>
-                        </div>
-                      </form>
-                    )}
-                  </div>
-                ) : (
-                  /* Authenticated: Auto-filled Name, Address & Instructions */
-                  <form onSubmit={handlePlaceOrder} className="mt-6 flex flex-col gap-4">
-                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-primary/20 bg-surface px-4 py-3">
-                      <span className="font-secondary text-sm font-medium text-primary">
-                        Verified WhatsApp: {user.phone}
+                {!otpSent ? (
+                  <form onSubmit={handleSendOtp} className="mt-5 flex flex-col gap-4">
+                    <div className="flex items-center gap-2">
+                      <span className="inline-flex h-12 items-center rounded-xl border border-primary/20 bg-surface px-3.5 font-secondary text-sm font-medium text-primary">
+                        +91
                       </span>
-                      <button
-                        type="button"
-                        onClick={handleSwitchAccount}
-                        className="font-primary text-lg tracking-wide text-primary underline underline-offset-4 uppercase hover:opacity-70"
-                      >
-                        Switch Number
-                      </button>
-                    </div>
-
-                    <div>
-                      <label
-                        htmlFor="checkout-name"
-                        className="block font-primary text-xl tracking-wide text-primary uppercase"
-                      >
-                        Your Name *
-                      </label>
                       <input
-                        id="checkout-name"
-                        type="text"
+                        type="tel"
                         required
-                        autoComplete="name"
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
-                        placeholder="Riddhi Shah"
-                        className="mt-1.5 h-12 w-full rounded-xl border border-primary/25 bg-surface px-4 font-secondary text-sm text-ink placeholder:text-ink/40 focus:border-primary focus:outline-none sm:text-base"
-                      />
-                    </div>
-
-                    <div>
-                      <label
-                        htmlFor="checkout-address"
-                        className="flex items-center gap-1.5 font-primary text-xl tracking-wide text-primary uppercase"
-                      >
-                        <MapPin className="h-4 w-4" aria-hidden="true" />
-                        Delivery Address *
-                      </label>
-                      <textarea
-                        id="checkout-address"
-                        rows={3}
-                        required
-                        autoComplete="street-address"
-                        value={address}
-                        onChange={(e) => setAddress(e.target.value)}
-                        placeholder="Flat / House No., Building, Street, Landmark, Pincode"
-                        className="mt-1.5 w-full resize-none rounded-xl border border-primary/25 bg-surface p-3.5 font-secondary text-sm text-ink placeholder:text-ink/40 focus:border-primary focus:outline-none sm:text-base"
-                      />
-                    </div>
-
-                    <div>
-                      <label
-                        htmlFor="checkout-instructions"
-                        className="block font-primary text-xl tracking-wide text-primary uppercase"
-                      >
-                        Bakery Instructions
-                      </label>
-                      <input
-                        id="checkout-instructions"
-                        type="text"
-                        value={instructions}
-                        onChange={(e) => setInstructions(e.target.value)}
-                        placeholder="Warm before packing, gift note, etc."
-                        className="mt-1.5 h-12 w-full rounded-xl border border-primary/25 bg-surface px-4 font-secondary text-sm text-ink placeholder:text-ink/40 focus:border-primary focus:outline-none sm:text-base"
+                        inputMode="numeric"
+                        value={phoneInput}
+                        onChange={(e) => setPhoneInput(e.target.value)}
+                        placeholder="WhatsApp number (e.g. 99301 67868)"
+                        className="h-12 w-full rounded-xl border border-primary/20 bg-surface px-4 font-secondary text-sm text-ink placeholder:text-ink/40 focus:border-primary focus:outline-none sm:text-base"
                       />
                     </div>
 
@@ -670,51 +506,119 @@ export function BagClient() {
                       <p className="font-secondary text-sm text-red-700">{authError}</p>
                     ) : null}
 
-                    <div className="pt-2">
-                      <Button
-                        type="submit"
-                        variant="secondary"
-                        disabled={placingOrder}
-                        className="w-full"
-                      >
-                        {placingOrder ? "Confirming..." : `Place Order • ${subtotal} ₹`}
+                    <Button
+                      type="submit"
+                      variant="secondary"
+                      disabled={authBusy}
+                      className="w-full sm:w-auto"
+                    >
+                      {authBusy ? "Sending..." : "Send WhatsApp OTP"}
+                    </Button>
+                  </form>
+                ) : (
+                  <form onSubmit={handleVerifyOtp} className="mt-5 flex flex-col gap-4">
+                    {demoHint ? (
+                      <p className="font-secondary text-xs text-primary/70">
+                        Preview OTP: <span className="font-semibold">{demoHint}</span>
+                      </p>
+                    ) : null}
+                    <input
+                      type="text"
+                      required
+                      inputMode="numeric"
+                      maxLength={6}
+                      value={otpInput}
+                      onChange={(e) => setOtpInput(e.target.value)}
+                      placeholder="Enter 6-digit OTP"
+                      className="h-12 w-full rounded-xl border border-primary/20 bg-surface px-4 font-secondary text-base tracking-[0.2em] text-ink placeholder:text-ink/40 focus:border-primary focus:outline-none"
+                    />
+
+                    {authError ? (
+                      <p className="font-secondary text-sm text-red-700">{authError}</p>
+                    ) : null}
+
+                    <div className="flex flex-wrap items-center gap-3">
+                      <Button type="submit" variant="secondary" disabled={authBusy}>
+                        {authBusy ? "Verifying..." : "Verify & Continue"}
                       </Button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setOtpSent(false);
+                          setAuthError(null);
+                        }}
+                        className="font-primary text-lg tracking-wide text-primary/70 uppercase hover:text-primary"
+                      >
+                        Change Number
+                      </button>
                     </div>
                   </form>
                 )}
               </div>
-            </div>
-
-            {/* Step 2 Compact Order Recap */}
-            <div
-              data-bag-panel
-              className="col-span-4 md:col-span-8 lg:col-span-5"
-            >
-              <div className="rounded-2xl border border-primary bg-white p-6 sm:p-7">
-                <h2 className="font-primary text-3xl tracking-wide text-primary uppercase">
-                  Your Items ({totalCount})
-                </h2>
-                <ul className="mt-4 space-y-2.5 border-b border-primary/20 pb-4 font-secondary text-sm text-primary/85">
-                  {bagItems.map(({ item, qty, lineTotal }) => (
-                    <li key={item.id} className="flex justify-between gap-2">
-                      <span>
-                        {qty}x {item.name}
-                      </span>
-                      <span className="shrink-0 font-medium">{lineTotal} ₹</span>
-                    </li>
-                  ))}
-                </ul>
-                <div className="mt-4 flex items-baseline justify-between">
-                  <span className="font-primary text-2xl tracking-wide uppercase">
-                    Total
+            ) : (
+              <form onSubmit={handlePlaceOrder} className="mt-6 flex flex-col gap-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-surface px-4 py-3">
+                  <span className="font-secondary text-sm font-medium text-primary">
+                    {user.phone}
                   </span>
-                  <span className="font-secondary text-xl font-semibold text-primary">
-                    {subtotal} ₹
-                  </span>
+                  <button
+                    type="button"
+                    onClick={handleSwitchAccount}
+                    className="font-primary text-lg tracking-wide text-primary underline underline-offset-4 uppercase hover:opacity-70"
+                  >
+                    Switch Number
+                  </button>
                 </div>
-              </div>
-            </div>
-          </>
+
+                <input
+                  type="text"
+                  required
+                  autoComplete="name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Your Full Name *"
+                  className="h-12 w-full rounded-xl border border-primary/20 bg-surface px-4 font-secondary text-sm text-ink placeholder:text-ink/40 focus:border-primary focus:outline-none sm:text-base"
+                />
+
+                <div className="relative">
+                  <MapPin
+                    className="pointer-events-none absolute top-3.5 left-3.5 h-4 w-4 text-primary/60"
+                    aria-hidden="true"
+                  />
+                  <textarea
+                    rows={3}
+                    required
+                    autoComplete="street-address"
+                    value={address}
+                    onChange={(e) => setAddress(e.target.value)}
+                    placeholder="Flat / House No., Building, Street, Landmark, Pincode *"
+                    className="w-full resize-none rounded-xl border border-primary/20 bg-surface py-3 pr-4 pl-10 font-secondary text-sm text-ink placeholder:text-ink/40 focus:border-primary focus:outline-none sm:text-base"
+                  />
+                </div>
+
+                <input
+                  type="text"
+                  value={instructions}
+                  onChange={(e) => setInstructions(e.target.value)}
+                  placeholder="Bakery instructions (optional)"
+                  className="h-12 w-full rounded-xl border border-primary/20 bg-surface px-4 font-secondary text-sm text-ink placeholder:text-ink/40 focus:border-primary focus:outline-none sm:text-base"
+                />
+
+                {authError ? (
+                  <p className="font-secondary text-sm text-red-700">{authError}</p>
+                ) : null}
+
+                <Button
+                  type="submit"
+                  variant="secondary"
+                  disabled={placingOrder}
+                  className="mt-2 w-full"
+                >
+                  {placingOrder ? "Placing Order..." : `Place Order • ${subtotal} ₹`}
+                </Button>
+              </form>
+            )}
+          </div>
         )}
       </div>
     </main>
