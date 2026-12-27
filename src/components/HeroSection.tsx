@@ -207,7 +207,7 @@ export function HeroSection() {
   return (
     <section
       ref={heroRef}
-      className="site-grid relative z-10 min-h-svh place-items-center overflow-x-clip bg-plum-violet py-24"
+      className="site-grid relative z-0 min-h-svh place-items-center overflow-x-clip py-24"
     >
       {/* Floating Cookies across depth planes (no vertical overflow clipping at bottom seam) */}
       <div
