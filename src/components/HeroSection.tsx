@@ -207,12 +207,12 @@ export function HeroSection() {
   return (
     <section
       ref={heroRef}
-      className="site-grid relative min-h-svh place-items-center overflow-x-clip bg-plum-violet py-24"
+      className="site-grid relative z-10 min-h-svh place-items-center overflow-x-clip bg-plum-violet py-24"
     >
-      {/* Floating Cookies across depth planes */}
+      {/* Floating Cookies across depth planes (no vertical overflow clipping at bottom seam) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 overflow-hidden"
+        className="pointer-events-none absolute inset-0"
       >
         {FLOATING_COOKIES.map((cookie, idx) => (
           <div

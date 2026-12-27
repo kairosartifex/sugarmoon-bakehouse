@@ -5,11 +5,8 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-import {
-  MENU_CATEGORIES,
-  MENU_ITEMS,
-  type MenuCategoryId,
-} from "@/data/menu";
+import { MENU_CATEGORIES, MENU_ITEMS, type MenuCategoryId } from "@/data/menu";
+import { EASE_SMOOTH } from "@/lib/ease";
 import { Button } from "./Button";
 import { ProductCard } from "./ProductCard";
 import { useLenis } from "./SmoothScroll";
@@ -22,6 +19,7 @@ const ITEMS_PER_PAGE = 8;
 export function MenuClient() {
   const containerRef = useRef<HTMLElement>(null);
   const gridTopRef = useRef<HTMLDivElement>(null);
+  const isTransitioningRef = useRef(false);
   const lenis = useLenis();
   const [activeFilter, setActiveFilter] = useState<FilterValue>("all");
   const [currentPage, setCurrentPage] = useState(1);
@@ -40,18 +38,24 @@ export function MenuClient() {
       const container = containerRef.current;
       if (!container) return;
 
+      isTransitioningRef.current = false;
+
       const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (reducedMotion) return;
+      if (reducedMotion) {
+        gsap.set("[data-menu-card]", { opacity: 1, y: 0, scale: 1 });
+        return;
+      }
 
       gsap.fromTo(
         "[data-menu-card]",
-        { y: 24, opacity: 0 },
+        { y: 28, scale: 0.97, opacity: 0 },
         {
           y: 0,
+          scale: 1,
           opacity: 1,
-          duration: 0.55,
-          stagger: 0.06,
-          ease: "power3.out",
+          duration: 0.65,
+          stagger: 0.075,
+          ease: EASE_SMOOTH,
           force3D: true,
           clearProps: "transform",
         }
@@ -74,22 +78,61 @@ export function MenuClient() {
     safePage * ITEMS_PER_PAGE
   );
 
+  const transitionGrid = (onSwap: () => void, shouldScrollTop: boolean) => {
+    const container = containerRef.current;
+    const reducedMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (!container || reducedMotion) {
+      onSwap();
+      return;
+    }
+
+    if (isTransitioningRef.current) return;
+    isTransitioningRef.current = true;
+
+    const cards = gsap.utils.toArray<HTMLElement>("[data-menu-card]", container);
+    if (cards.length === 0) {
+      onSwap();
+      return;
+    }
+
+    gsap.to(cards, {
+      y: -14,
+      scale: 0.98,
+      opacity: 0,
+      duration: 0.24,
+      stagger: 0.02,
+      ease: EASE_SMOOTH,
+      force3D: true,
+      onComplete: () => {
+        onSwap();
+        if (shouldScrollTop && gridTopRef.current) {
+          if (lenis) {
+            lenis.scrollTo(gridTopRef.current, { offset: -120, duration: 0.65 });
+          } else {
+            gridTopRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        }
+      },
+    });
+  };
+
   const handleFilterChange = (nextFilter: FilterValue) => {
-    setActiveFilter(nextFilter);
-    setCurrentPage(1);
+    if (nextFilter === activeFilter) return;
+    transitionGrid(() => {
+      setActiveFilter(nextFilter);
+      setCurrentPage(1);
+    }, false);
   };
 
   const handlePageChange = (page: number) => {
     const next = Math.max(1, Math.min(totalPages, page));
     if (next === safePage) return;
-    setCurrentPage(next);
-    if (gridTopRef.current) {
-      if (lenis) {
-        lenis.scrollTo(gridTopRef.current, { offset: -120, duration: 0.65 });
-      } else {
-        gridTopRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
-    }
+    transitionGrid(() => {
+      setCurrentPage(next);
+    }, true);
   };
 
   const activeCategory =
