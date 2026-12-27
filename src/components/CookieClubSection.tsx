@@ -198,7 +198,7 @@ export function CookieClubSection() {
                     <h3 className="font-primary text-2xl tracking-wide text-primary uppercase sm:text-[28px]">
                       {cookie.name}
                     </h3>
-                    <span className="font-primary text-xl tracking-wide text-primary sm:text-2xl">
+                    <span className="font-secondary text-lg font-medium tracking-normal text-primary sm:text-xl">
                       {cookie.price}
                     </span>
                   </div>
