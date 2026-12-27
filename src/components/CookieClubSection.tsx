@@ -88,7 +88,7 @@ export function CookieClubSection() {
       id="cookie-club"
       ref={sectionRef}
       aria-label="Cookie Club best sellers"
-      className="relative z-0 flex min-h-svh w-full flex-col justify-center overflow-x-clip bg-plum-violet py-20 text-primary sm:py-24 lg:py-28 xl:sticky xl:top-0"
+      className="relative z-0 flex min-h-svh w-full flex-col justify-start overflow-x-clip bg-plum-violet pt-4 pb-20 text-primary sm:pt-6 sm:pb-24 lg:pt-8 lg:pb-28 xl:sticky xl:top-0"
     >
       <div className="site-grid gap-y-8 sm:gap-y-10">
         {/* Section Heading */}
