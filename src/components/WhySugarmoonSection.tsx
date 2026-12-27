@@ -183,18 +183,27 @@ export function WhySugarmoonSection() {
     <section
       id="why-sugarmoon"
       ref={sectionRef}
-      className="flex min-h-dvh w-full flex-col justify-start bg-secondary pt-32 pb-[calc(7rem+env(safe-area-inset-bottom))] text-primary sm:pt-36 lg:pt-28 xl:pb-8"
+      className="flex min-h-dvh w-full flex-col justify-start overflow-x-clip bg-secondary pb-[calc(7rem+env(safe-area-inset-bottom))] text-primary xl:pb-8"
     >
-      <div className="site-grid">
-        {/* Top Diamond Capsule + 2-Line Headline (z-20: above right card, below left card) */}
+      {/* Top sweeping curve transitioning from HeroSection (#D2AAF0) into Yellow Jasmine (#FFE533) */}
+      <div className="relative -mt-px w-full bg-plum-violet leading-none">
+        <svg
+          viewBox="0 0 1440 120"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+          className="block h-14 w-full sm:h-20 md:h-24 lg:h-28"
+        >
+          <path
+            d="M0,120 Q720,-40 1440,120 L1440,121 L0,121 Z"
+            fill="var(--yellow-jasmine)"
+          />
+        </svg>
+      </div>
+
+      <div className="site-grid pt-12 sm:pt-14 lg:pt-4">
+        {/* Top Capsule + 2-Line Headline (z-20: above right card, below left card) */}
         <div className="relative z-20 col-span-4 flex flex-col items-center text-center md:col-span-8 lg:col-span-12">
-          <span
-            style={{
-              clipPath:
-                "polygon(1.1rem 0%, calc(100% - 1.1rem) 0%, 100% 50%, calc(100% - 1.1rem) 100%, 1.1rem 100%, 0% 50%)",
-            }}
-            className="mb-12 inline-flex items-center justify-center bg-[#FF71DB] px-8 py-2 font-primary text-xl tracking-wide text-white uppercase sm:px-12 sm:py-2.5 sm:text-[28px]"
-          >
+          <span className="mb-12 inline-flex items-center justify-center rounded-full bg-[#FF71DB] px-8 py-2 font-primary text-xl tracking-wide text-white uppercase sm:px-12 sm:py-2.5 sm:text-[28px]">
             Why Sugarmoon?
           </span>
 
