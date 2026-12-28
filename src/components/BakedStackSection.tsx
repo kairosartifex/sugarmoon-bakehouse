@@ -154,9 +154,9 @@ export function BakedStackSection() {
           <div className="relative w-[240px] sm:w-[290px] md:w-[340px] lg:w-[380px] xl:w-[420px]">
             <Image
               src="/assets/baked-stack/cookie-stack.avif"
-              alt="Sugarmoon Bakehouse stacked chocolate chunk, red velvet, Lotus Biscoff, and cookies and cream cookies"
-              width={698}
-              height={1189}
+              alt="Sugarmoon Bakehouse stacked Lotus Biscoff, Nutella, red velvet, double chocolate, and chocolate chip cookies"
+              width={640}
+              height={833}
               sizes="(max-width: 640px) 240px, (max-width: 768px) 290px, (max-width: 1024px) 340px, 420px"
               draggable={false}
               className="h-auto w-full select-none"
