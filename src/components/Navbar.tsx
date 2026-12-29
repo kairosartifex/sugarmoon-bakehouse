@@ -75,10 +75,10 @@ function BagCircleButton({
       >
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 scale-0 rounded-full bg-white-lilac transition-transform duration-400 ease-[cubic-bezier(0.32,0.72,0,1)] will-change-transform group-hover/bag:scale-100"
+          className="pointer-events-none absolute inset-0 scale-0 rounded-full bg-white-lilac transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] will-change-transform group-hover/bag:scale-100"
         />
         <SolidBagIcon
-          className={`relative z-10 transition-colors duration-400 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover/bag:text-primary ${iconClass}`}
+          className={`relative z-10 transition-colors duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover/bag:text-primary ${iconClass}`}
         />
       </Button>
       <span
