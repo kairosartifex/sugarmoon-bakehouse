@@ -175,7 +175,7 @@ export function Navbar() {
 
       if (!hasMountedOverlay.current) {
         hasMountedOverlay.current = true;
-        gsap.set(overlay, { yPercent: -100, autoAlpha: 0 });
+        gsap.set(overlay, { yPercent: -120, autoAlpha: 0 });
         if (curve) gsap.set(curve, { scaleY: 1 });
         return;
       }
@@ -188,7 +188,7 @@ export function Navbar() {
 
       if (prefersReducedMotion) {
         gsap.set(overlay, {
-          yPercent: menuOpen ? 0 : -100,
+          yPercent: menuOpen ? 0 : -120,
           autoAlpha: menuOpen ? 1 : 0,
         });
         if (curve) gsap.set(curve, { scaleY: 0 });
@@ -200,7 +200,7 @@ export function Navbar() {
         gsap.set(overlay, { autoAlpha: 1 });
         gsap.fromTo(
           overlay,
-          { yPercent: -100 },
+          { yPercent: -120 },
           {
             yPercent: 0,
             duration: 0.72,
@@ -246,17 +246,24 @@ export function Navbar() {
           }
         );
       } else {
+        gsap.to([...rows, ...meta], {
+          opacity: 0,
+          y: -16,
+          duration: 0.28,
+          ease: EASE_SMOOTH,
+          force3D: true,
+        });
         if (curve) {
           gsap.to(curve, {
             scaleY: 1,
-            duration: 0.4,
+            duration: 0.5,
             ease: EASE_SMOOTH,
             force3D: true,
           });
         }
         gsap.to(overlay, {
-          yPercent: -100,
-          duration: 0.55,
+          yPercent: -120,
+          duration: 0.65,
           ease: EASE_SMOOTH,
           force3D: true,
           onComplete: () => {
