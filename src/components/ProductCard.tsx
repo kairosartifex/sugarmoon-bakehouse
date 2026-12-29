@@ -43,7 +43,7 @@ export function ProductCard({
       onMouseEnter={onHoverStart}
       onMouseLeave={onHoverEnd}
       onClick={onToggleActive}
-      className="group relative flex flex-col justify-between rounded-2xl border border-primary bg-white p-5 sm:p-6"
+      className="group relative flex flex-col justify-between rounded-2xl border-[1.5px] border-grape-violet bg-white p-5 sm:p-6"
     >
       {/* Top-Right Bag / Inline Quantity Stepper */}
       <div className="relative flex min-h-11 items-center justify-end">
