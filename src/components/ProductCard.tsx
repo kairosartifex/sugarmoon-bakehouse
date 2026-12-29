@@ -113,7 +113,7 @@ export function ProductCard({
       </div>
 
       {/* Product Photo Crossfade */}
-      <div className="relative my-3 aspect-[4/3.2] w-full overflow-hidden rounded-xl">
+      <div className="relative mx-auto my-3 aspect-[4/3.2] w-[98%] overflow-hidden rounded-xl">
         <Image
           src={item.image}
           alt={item.alt}
