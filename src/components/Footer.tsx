@@ -16,7 +16,7 @@ import { usePageTransition } from "./PageTransitionContext";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
-const FOOTER_WAVE_PATH = buildOrganicWavePath(BASE_ORGANIC_POINTS, 1440, 160, true);
+const FOOTER_WAVE_PATH = buildOrganicWavePath(BASE_ORGANIC_POINTS, 1440, 220, false);
 
 const NAV_LINKS = [
   { label: "Home", href: "/" },
@@ -183,11 +183,11 @@ export function Footer() {
       {/* Top scroll-animated wave overlapping the section above across all pages */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 -top-14 h-14 overflow-hidden bg-transparent leading-none sm:-top-20 sm:h-20 md:-top-28 md:h-28 lg:-top-32 lg:h-32"
+        className="pointer-events-none absolute inset-x-0 -top-24 h-24 overflow-hidden bg-transparent leading-none sm:-top-32 sm:h-32 md:-top-40 md:h-40 lg:-top-48 lg:h-48"
       >
         <div ref={topWaveRef} className="h-full w-[200%] will-change-transform">
           <svg
-            viewBox="0 0 2880 160"
+            viewBox="0 0 2880 220"
             preserveAspectRatio="none"
             className="block h-full w-full"
           >

@@ -4,20 +4,29 @@ export interface WavePoint {
 }
 
 export const BASE_ORGANIC_POINTS: WavePoint[] = [
-  { x: 0, y: 82 },
-  { x: 180, y: 18 },
-  { x: 420, y: 134 },
-  { x: 660, y: 48 },
-  { x: 880, y: 118 },
-  { x: 1130, y: 22 },
-  { x: 1320, y: 136 },
+  { x: 0, y: 155 },
+  { x: 75, y: 58 },
+  { x: 165, y: 185 },
+  { x: 255, y: 74 },
+  { x: 315, y: 82 },
+  { x: 375, y: 16 },
+  { x: 465, y: 204 },
+  { x: 560, y: 52 },
+  { x: 645, y: 144 },
+  { x: 745, y: 142 },
+  { x: 825, y: 54 },
+  { x: 920, y: 146 },
+  { x: 995, y: 76 },
+  { x: 1090, y: 174 },
+  { x: 1245, y: 72 },
+  { x: 1375, y: 182 },
 ];
 
 /** Builds a C1-continuous, 2x-tiled organic wave path for seamless scroll scrubbing. */
 export function buildOrganicWavePath(
   points: WavePoint[] = BASE_ORGANIC_POINTS,
   periodWidth = 1440,
-  height = 160,
+  height = 220,
   invert = false
 ) {
   const n = points.length;
