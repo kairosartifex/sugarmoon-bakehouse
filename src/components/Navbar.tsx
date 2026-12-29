@@ -379,17 +379,17 @@ export function Navbar() {
               bagButton={
                 <Button
                   href="/bag"
-                  variant={currentPath === "/bag" ? "primary" : "secondary"}
+                  variant="primary"
                   size="icon"
                   onClick={() => setMenuOpen(false)}
                   aria-label={`Shopping bag${totalCount > 0 ? `, ${totalCount} items` : ""}`}
                   aria-current={currentPath === "/bag" ? "page" : undefined}
-                  className="relative overflow-visible border-[1.5px] border-primary"
+                  className="relative overflow-visible"
                 >
                   <SolidBagIcon className="h-5 w-5 sm:h-6 sm:w-6" />
                   <span
                     aria-hidden={totalCount === 0}
-                    className={`pointer-events-none absolute -top-1.5 -right-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full border border-primary bg-white-lilac px-1 font-secondary text-[11px] font-semibold leading-none text-primary tabular-nums transition-[opacity,transform] duration-400 ease-[cubic-bezier(0.32,0.72,0,1)] will-change-transform ${
+                    className={`pointer-events-none absolute -top-1.5 -right-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full border border-primary bg-secondary px-1 font-secondary text-[11px] font-semibold leading-none text-primary tabular-nums transition-[opacity,transform] duration-400 ease-[cubic-bezier(0.32,0.72,0,1)] will-change-transform ${
                       totalCount > 0 ? "scale-100 opacity-100" : "scale-0 opacity-0"
                     }`}
                   >
@@ -414,12 +414,12 @@ export function Navbar() {
 
             <Button
               href="/bag"
-              variant={currentPath === "/bag" ? "primary" : "surface"}
+              variant="primary"
               size="icon"
               aria-label={`Shopping bag${totalCount > 0 ? `, ${totalCount} items` : ""}`}
               aria-current={currentPath === "/bag" ? "page" : undefined}
               onClick={() => setMenuOpen(false)}
-              className="pointer-events-auto relative h-11 w-11 overflow-visible border-[1.5px] border-primary shadow-[2px_8px_12px_oklch(29.76%_0.1063_308.03/0.08)]"
+              className="pointer-events-auto relative h-11 w-11 overflow-visible shadow-[2px_8px_12px_oklch(29.76%_0.1063_308.03/0.08)]"
             >
               <SolidBagIcon className="h-5 w-5 sm:h-6 sm:w-6" />
               <span
