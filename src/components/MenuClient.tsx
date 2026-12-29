@@ -15,7 +15,7 @@ import { useLenis } from "./SmoothScroll";
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 type FilterValue = "all" | MenuCategoryId;
-const ITEMS_PER_PAGE = 8;
+const ITEMS_PER_PAGE = 9;
 
 export function MenuClient() {
   const containerRef = useRef<HTMLElement>(null);
