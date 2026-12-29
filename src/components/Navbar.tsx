@@ -47,6 +47,52 @@ export function SolidBagIcon({ className }: { className?: string }) {
   );
 }
 
+function BagCircleButton({
+  totalCount,
+  isActive,
+  onClick,
+  sizeClass = "h-10 w-10 sm:h-11 sm:w-11",
+  iconClass = "h-5 w-5 sm:h-6 sm:w-6",
+  extraClass = "",
+}: {
+  totalCount: number;
+  isActive: boolean;
+  onClick: () => void;
+  sizeClass?: string;
+  iconClass?: string;
+  extraClass?: string;
+}) {
+  return (
+    <div className={`group/bag relative inline-flex ${extraClass}`}>
+      <Button
+        href="/bag"
+        variant="primary"
+        size="icon"
+        onClick={onClick}
+        aria-label={`Shopping bag${totalCount > 0 ? `, ${totalCount} items` : ""}`}
+        aria-current={isActive ? "page" : undefined}
+        className={`relative overflow-hidden ${sizeClass}`}
+      >
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 scale-0 rounded-full bg-white-lilac transition-transform duration-400 ease-[cubic-bezier(0.32,0.72,0,1)] will-change-transform group-hover/bag:scale-100"
+        />
+        <SolidBagIcon
+          className={`relative z-10 transition-colors duration-400 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover/bag:text-primary ${iconClass}`}
+        />
+      </Button>
+      <span
+        aria-hidden={totalCount === 0}
+        className={`pointer-events-none absolute -top-1.5 -right-1.5 z-20 inline-flex h-5 min-w-5 items-center justify-center rounded-full border border-primary bg-secondary px-1 font-secondary text-[11px] font-semibold leading-none text-primary tabular-nums transition-[opacity,transform] duration-400 ease-[cubic-bezier(0.32,0.72,0,1)] will-change-transform ${
+          totalCount > 0 ? "scale-100 opacity-100" : "scale-0 opacity-0"
+        }`}
+      >
+        {totalCount > 99 ? "99+" : totalCount}
+      </span>
+    </div>
+  );
+}
+
 function MenuToggleButton({
   open,
   onToggle,
@@ -377,25 +423,11 @@ export function Navbar() {
               open={menuOpen}
               onToggle={() => setMenuOpen((prev) => !prev)}
               bagButton={
-                <Button
-                  href="/bag"
-                  variant="primary"
-                  size="icon"
+                <BagCircleButton
+                  totalCount={totalCount}
+                  isActive={currentPath === "/bag"}
                   onClick={() => setMenuOpen(false)}
-                  aria-label={`Shopping bag${totalCount > 0 ? `, ${totalCount} items` : ""}`}
-                  aria-current={currentPath === "/bag" ? "page" : undefined}
-                  className="relative overflow-visible"
-                >
-                  <SolidBagIcon className="h-5 w-5 sm:h-6 sm:w-6" />
-                  <span
-                    aria-hidden={totalCount === 0}
-                    className={`pointer-events-none absolute -top-1.5 -right-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full border border-primary bg-secondary px-1 font-secondary text-[11px] font-semibold leading-none text-primary tabular-nums transition-[opacity,transform] duration-400 ease-[cubic-bezier(0.32,0.72,0,1)] will-change-transform ${
-                      totalCount > 0 ? "scale-100 opacity-100" : "scale-0 opacity-0"
-                    }`}
-                  >
-                    {totalCount > 99 ? "99+" : totalCount}
-                  </span>
-                </Button>
+                />
               }
             />
           </div>
@@ -412,25 +444,13 @@ export function Navbar() {
               className="shadow-[2px_8px_12px_oklch(29.76%_0.1063_308.03/0.08)]"
             />
 
-            <Button
-              href="/bag"
-              variant="primary"
-              size="icon"
-              aria-label={`Shopping bag${totalCount > 0 ? `, ${totalCount} items` : ""}`}
-              aria-current={currentPath === "/bag" ? "page" : undefined}
+            <BagCircleButton
+              totalCount={totalCount}
+              isActive={currentPath === "/bag"}
               onClick={() => setMenuOpen(false)}
-              className="pointer-events-auto relative h-11 w-11 overflow-visible shadow-[2px_8px_12px_oklch(29.76%_0.1063_308.03/0.08)]"
-            >
-              <SolidBagIcon className="h-5 w-5 sm:h-6 sm:w-6" />
-              <span
-                aria-hidden={totalCount === 0}
-                className={`pointer-events-none absolute -top-1 -right-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full border border-primary bg-secondary px-1 font-secondary text-[11px] font-semibold leading-none text-primary tabular-nums transition-[opacity,transform] duration-400 ease-[cubic-bezier(0.32,0.72,0,1)] will-change-transform ${
-                  totalCount > 0 ? "scale-100 opacity-100" : "scale-0 opacity-0"
-                }`}
-              >
-                {totalCount > 99 ? "99+" : totalCount}
-              </span>
-            </Button>
+              sizeClass="h-11 w-11 shadow-[2px_8px_12px_oklch(29.76%_0.1063_308.03/0.08)]"
+              extraClass="pointer-events-auto"
+            />
           </div>
         </div>
       </div>
