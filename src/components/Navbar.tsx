@@ -27,15 +27,18 @@ export function SolidBagIcon({ className }: { className?: string }) {
       className={className}
     >
       <path
-        d="M8.5 8V6.5C8.5 4.57 10.07 3 12 3C13.93 3 15.5 4.57 15.5 6.5V8"
+        d="M3 4.5H5.4C5.88 4.5 6.3 4.83 6.41 5.3L7.1 8.2H19.45C20.23 8.2 20.8 8.95 20.57 9.7L18.92 15.15C18.76 15.68 18.27 16.05 17.71 16.05H8.5C7.92 16.05 7.41 15.65 7.28 15.08L5.38 6.5H3"
+        fill="currentColor"
+      />
+      <path
+        d="M3 4.5H5.4C5.88 4.5 6.3 4.83 6.41 5.3L8.15 13.1"
         stroke="currentColor"
         strokeWidth="2"
         strokeLinecap="round"
+        strokeLinejoin="round"
       />
-      <path
-        d="M5.6 8.6C5.67 8.25 5.98 8 6.34 8H17.66C18.02 8 18.33 8.25 18.4 8.6L19.75 18.5C19.91 19.7 18.98 20.75 17.77 20.75H6.23C5.02 20.75 4.09 19.7 4.25 18.5L5.6 8.6Z"
-        fill="currentColor"
-      />
+      <circle cx="9.25" cy="19.25" r="1.65" fill="currentColor" />
+      <circle cx="17.25" cy="19.25" r="1.65" fill="currentColor" />
     </svg>
   );
 }
