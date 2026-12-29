@@ -129,11 +129,11 @@ export function BakedStackSection() {
       </div>
 
       {/* Full-screen centered stage */}
-      <div className="relative flex flex-1 w-full items-center justify-center overflow-hidden py-10 sm:py-12 lg:py-14">
+      <div className="relative flex flex-1 w-full items-center justify-center overflow-x-clip py-16 sm:py-20 lg:py-24">
         {/* Repeating tilted background typography matching hero / why-sugarmoon scale & spacing */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 flex -rotate-3 scale-110 flex-col justify-center gap-3 sm:gap-4"
+          className="pointer-events-none absolute inset-0 flex -rotate-3 scale-105 flex-col justify-center gap-3 sm:gap-4"
         >
           {MARQUEE_ROWS.map((row, i) => (
             <div
