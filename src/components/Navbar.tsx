@@ -159,12 +159,14 @@ export function Navbar() {
     NAV_LINKS.find((item) => item.href === currentPath)?.label ?? null;
 
   const overlayRef = useRef<HTMLDivElement>(null);
+  const bottomCurveRef = useRef<SVGSVGElement>(null);
   const hasMountedOverlay = useRef(false);
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useGSAP(
     () => {
       const overlay = overlayRef.current;
+      const curve = bottomCurveRef.current;
       if (!overlay) return;
 
       const prefersReducedMotion = window.matchMedia(
@@ -173,70 +175,90 @@ export function Navbar() {
 
       if (!hasMountedOverlay.current) {
         hasMountedOverlay.current = true;
-        gsap.set(overlay, {
-          clipPath: "circle(0% at 92% 6%)",
-          WebkitClipPath: "circle(0% at 92% 6%)",
-          autoAlpha: 0,
-        });
+        gsap.set(overlay, { yPercent: -100, autoAlpha: 0 });
+        if (curve) gsap.set(curve, { scaleY: 1 });
         return;
       }
 
       gsap.killTweensOf(overlay);
+      if (curve) gsap.killTweensOf(curve);
       const rows = gsap.utils.toArray<HTMLElement>("[data-menu-row]", overlay);
       const meta = gsap.utils.toArray<HTMLElement>("[data-menu-meta]", overlay);
       gsap.killTweensOf([...rows, ...meta]);
 
       if (prefersReducedMotion) {
         gsap.set(overlay, {
-          clipPath: menuOpen ? "circle(150% at 92% 6%)" : "circle(0% at 92% 6%)",
-          WebkitClipPath: menuOpen
-            ? "circle(150% at 92% 6%)"
-            : "circle(0% at 92% 6%)",
+          yPercent: menuOpen ? 0 : -100,
           autoAlpha: menuOpen ? 1 : 0,
         });
+        if (curve) gsap.set(curve, { scaleY: 0 });
         gsap.set([...rows, ...meta], { y: 0, opacity: menuOpen ? 1 : 0 });
         return;
       }
 
       if (menuOpen) {
         gsap.set(overlay, { autoAlpha: 1 });
-        gsap.to(overlay, {
-          clipPath: "circle(150% at 92% 6%)",
-          WebkitClipPath: "circle(150% at 92% 6%)",
-          duration: 0.65,
-          ease: EASE_SMOOTH,
-        });
+        gsap.fromTo(
+          overlay,
+          { yPercent: -100 },
+          {
+            yPercent: 0,
+            duration: 0.72,
+            ease: EASE_SMOOTH,
+            force3D: true,
+          }
+        );
+        if (curve) {
+          gsap.fromTo(
+            curve,
+            { scaleY: 1 },
+            {
+              scaleY: 0,
+              duration: 0.72,
+              ease: EASE_SMOOTH,
+              force3D: true,
+            }
+          );
+        }
         gsap.fromTo(
           rows,
-          { y: 28, opacity: 0 },
+          { y: -24, opacity: 0 },
           {
             y: 0,
             opacity: 1,
             duration: 0.55,
             stagger: 0.06,
-            delay: 0.16,
+            delay: 0.18,
             ease: EASE_SMOOTH,
             force3D: true,
           }
         );
         gsap.fromTo(
           meta,
-          { y: 16, opacity: 0 },
+          { y: -12, opacity: 0 },
           {
             y: 0,
             opacity: 1,
             duration: 0.45,
-            delay: 0.32,
+            delay: 0.34,
             ease: EASE_SMOOTH,
             force3D: true,
           }
         );
       } else {
+        if (curve) {
+          gsap.to(curve, {
+            scaleY: 1,
+            duration: 0.4,
+            ease: EASE_SMOOTH,
+            force3D: true,
+          });
+        }
         gsap.to(overlay, {
-          clipPath: "circle(0% at 92% 6%)",
-          WebkitClipPath: "circle(0% at 92% 6%)",
-          duration: 0.45,
+          yPercent: -100,
+          duration: 0.55,
           ease: EASE_SMOOTH,
+          force3D: true,
           onComplete: () => {
             gsap.set(overlay, { autoAlpha: 0 });
           },
@@ -284,18 +306,31 @@ export function Navbar() {
 
   return (
     <>
-      {/* Full-Screen Staggered Editorial Menu Overlay */}
+      {/* Full-Screen Staggered Editorial Menu Overlay (slides from top with morphing bottom curve) */}
       <div
         ref={overlayRef}
         aria-hidden={!menuOpen}
-        style={{
-          clipPath: "circle(0% at 92% 6%)",
-          WebkitClipPath: "circle(0% at 92% 6%)",
-        }}
-        className={`fixed inset-0 z-45 flex flex-col justify-between bg-primary px-4 pt-24 pb-24 text-surface opacity-0 sm:px-8 sm:pt-28 lg:px-16 xl:pt-28 xl:pb-12 ${
+        className={`fixed inset-0 z-45 flex flex-col justify-between bg-primary px-4 pt-24 pb-24 text-surface opacity-0 will-change-transform sm:px-8 sm:pt-28 lg:px-16 xl:pt-28 xl:pb-12 ${
           menuOpen ? "pointer-events-auto" : "pointer-events-none"
         }`}
       >
+        {/* Bottom sweeping curve that flattens as the menu finishes sliding down */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 -bottom-14 h-14 overflow-hidden leading-none sm:-bottom-20 sm:h-20 md:-bottom-24 md:h-24 lg:-bottom-28 lg:h-28"
+        >
+          <svg
+            ref={bottomCurveRef}
+            viewBox="0 0 1440 120"
+            preserveAspectRatio="none"
+            className="block h-full w-full origin-top will-change-transform"
+          >
+            <path
+              d="M0,0 Q720,160 1440,0 L1440,-1 L0,-1 Z"
+              fill="var(--grape-violet)"
+            />
+          </svg>
+        </div>
         {/* Staggered Horizontal-Rule Navigation Links */}
         <nav aria-label="Full screen menu" className="my-auto w-full">
           <ul className="flex w-full flex-col border-t border-border/25">
