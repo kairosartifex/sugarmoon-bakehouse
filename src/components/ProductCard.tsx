@@ -4,7 +4,6 @@ import Image from "next/image";
 import { Minus, Plus } from "lucide-react";
 import type { MenuItem } from "@/data/menu";
 import { Button } from "./Button";
-import { SolidBagIcon } from "./Navbar";
 
 interface ProductCardProps {
   item: MenuItem;
@@ -57,7 +56,7 @@ export function ProductCard({
         >
           <Button
             type="button"
-            variant="surface"
+            variant="primary"
             size="icon"
             tabIndex={qty === 0 ? 0 : -1}
             aria-hidden={qty > 0}
@@ -66,9 +65,8 @@ export function ProductCard({
               e.stopPropagation();
               onUpdateQty(1);
             }}
-            className="border border-primary/50"
           >
-            <SolidBagIcon className="h-5 w-5 text-primary sm:h-6 sm:w-6" />
+            <Plus className="h-5 w-5 stroke-[2.75] text-white-lilac" aria-hidden="true" />
           </Button>
         </div>
 
@@ -146,8 +144,8 @@ export function ProductCard({
         ) : null}
       </div>
 
-      {/* Card Footer: Title, Price & Subtitle */}
-      <div className="border-t border-primary/30 pt-3.5">
+      {/* Card Footer: Title & Price */}
+      <div className="pt-2">
         <div className="flex items-baseline justify-between gap-3">
           <h3 className="font-primary text-2xl leading-tight tracking-wide text-primary uppercase sm:text-[28px]">
             {item.name}
@@ -156,9 +154,6 @@ export function ProductCard({
             {item.price}
           </span>
         </div>
-        <p className="mt-0.5 font-secondary text-xs text-primary/75 sm:text-sm">
-          {item.subtitle}
-        </p>
       </div>
     </article>
   );
