@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
-import { ArrowUpRight, X } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import {
   animateButtonPress,
   animateButtonRelease,
@@ -51,6 +51,7 @@ function BagCircleButton({
   totalCount,
   isActive,
   onClick,
+  invertOnOpen = false,
   sizeClass = "h-10 w-10 sm:h-11 sm:w-11",
   iconClass = "h-5 w-5 sm:h-6 sm:w-6",
   extraClass = "",
@@ -58,6 +59,7 @@ function BagCircleButton({
   totalCount: number;
   isActive: boolean;
   onClick: () => void;
+  invertOnOpen?: boolean;
   sizeClass?: string;
   iconClass?: string;
   extraClass?: string;
@@ -66,7 +68,7 @@ function BagCircleButton({
     <div className={`group/bag relative inline-flex ${extraClass}`}>
       <Button
         href="/bag"
-        variant="primary"
+        variant={invertOnOpen ? "surface" : "primary"}
         size="icon"
         onClick={onClick}
         aria-label={`Shopping bag${totalCount > 0 ? `, ${totalCount} items` : ""}`}
@@ -75,10 +77,16 @@ function BagCircleButton({
       >
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 scale-0 rounded-full bg-white-lilac transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] will-change-transform group-hover/bag:scale-100"
+          className={`pointer-events-none absolute inset-0 scale-0 rounded-full transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] will-change-transform group-hover/bag:scale-100 ${
+            invertOnOpen ? "bg-secondary" : "bg-white-lilac"
+          }`}
         />
         <SolidBagIcon
-          className={`relative z-10 transition-colors duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover/bag:text-primary ${iconClass}`}
+          className={`relative z-10 transition-colors duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] ${
+            invertOnOpen
+              ? "text-primary"
+              : "group-hover/bag:text-primary"
+          } ${iconClass}`}
         />
       </Button>
       <span
@@ -132,18 +140,7 @@ function MenuToggleButton({
         </span>
       </button>
 
-      {open ? (
-        <button
-          type="button"
-          onClick={onToggle}
-          aria-label="Close menu"
-          className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white-lilac text-primary transition-colors duration-300 sm:h-11 sm:w-11"
-        >
-          <X className="h-4 w-4 sm:h-5 sm:w-5" strokeWidth={2.5} />
-        </button>
-      ) : (
-        bagButton ?? null
-      )}
+      {bagButton ?? null}
     </div>
   );
 }
@@ -303,11 +300,12 @@ export function Navbar() {
       !e.altKey
     ) {
       e.preventDefault();
-      navigate(href, { delayMs: 420 });
+      // Slide the menu overlay up from bottom to top in sync with the page transition
       if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
       closeTimerRef.current = setTimeout(() => {
         setMenuOpen(false);
-      }, 480);
+      }, 160);
+      navigate(href, { delayMs: 420 });
     }
   };
 
@@ -384,35 +382,11 @@ export function Navbar() {
           </ul>
         </nav>
 
-        {/* Bottom Utility Links inside Overlay */}
+        {/* Bottom Social Links inside Overlay */}
         <div
           data-menu-meta
           className="flex flex-wrap items-center gap-6 font-secondary text-sm text-surface/85 sm:gap-8 sm:text-base"
         >
-          <Link
-            href="/bag"
-            prefetch={false}
-            tabIndex={menuOpen ? 0 : -1}
-            onMouseEnter={() => prefetch("/bag")}
-            onPointerDown={(e) => animateButtonSquash(e.currentTarget)}
-            onPointerCancel={(e) => animateButtonRelease(e.currentTarget)}
-            onClick={(e) => handleOverlayNavigate(e, "/bag")}
-            className="inline-block py-1 transition-colors hover:text-secondary"
-          >
-            Bag{totalCount > 0 ? ` (${totalCount})` : ""}
-          </Link>
-          <Link
-            href="/faq"
-            prefetch={false}
-            tabIndex={menuOpen ? 0 : -1}
-            onMouseEnter={() => prefetch("/faq")}
-            onPointerDown={(e) => animateButtonSquash(e.currentTarget)}
-            onPointerCancel={(e) => animateButtonRelease(e.currentTarget)}
-            onClick={(e) => handleOverlayNavigate(e, "/faq")}
-            className="inline-block py-1 transition-colors hover:text-secondary"
-          >
-            FAQ
-          </Link>
           <a
             href="https://instagram.com/sugarmoon.bakehouse"
             target="_blank"
@@ -421,6 +395,16 @@ export function Navbar() {
             className="inline-flex items-center gap-1 py-1 transition-colors hover:text-secondary"
           >
             Instagram
+            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+          </a>
+          <a
+            href="https://facebook.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            tabIndex={menuOpen ? 0 : -1}
+            className="inline-flex items-center gap-1 py-1 transition-colors hover:text-secondary"
+          >
+            Facebook
             <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
           </a>
           <a
@@ -468,6 +452,7 @@ export function Navbar() {
                 <BagCircleButton
                   totalCount={totalCount}
                   isActive={currentPath === "/bag"}
+                  invertOnOpen={menuOpen}
                   onClick={() => setMenuOpen(false)}
                 />
               }
@@ -489,6 +474,7 @@ export function Navbar() {
             <BagCircleButton
               totalCount={totalCount}
               isActive={currentPath === "/bag"}
+              invertOnOpen={menuOpen}
               onClick={() => setMenuOpen(false)}
               sizeClass="h-11 w-11 shadow-[2px_8px_12px_oklch(29.76%_0.1063_308.03/0.08)]"
               extraClass="pointer-events-auto"
