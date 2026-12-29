@@ -120,7 +120,7 @@ export function ProductCard({
           fill
           sizes="(max-width: 768px) 82vw, (max-width: 1280px) 42vw, 24vw"
           draggable={false}
-          className={`${imageFitClass} transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] select-none ${
+          className={`${imageFitClass} drop-shadow-[2px_4px_12px_oklch(22.73%_0.0038_286.09/0.08)] transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] select-none ${
             item.hoverImage
               ? isActive
                 ? "scale-95 opacity-0"
@@ -137,7 +137,7 @@ export function ProductCard({
             fill
             sizes="(max-width: 768px) 82vw, (max-width: 1280px) 42vw, 24vw"
             draggable={false}
-            className={`${imageFitClass} transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] select-none ${
+            className={`${imageFitClass} drop-shadow-[2px_4px_12px_oklch(22.73%_0.0038_286.09/0.08)] transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] select-none ${
               isActive ? "scale-105 opacity-100" : "scale-95 opacity-0"
             }`}
           />
