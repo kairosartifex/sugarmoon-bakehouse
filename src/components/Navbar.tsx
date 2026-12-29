@@ -47,6 +47,48 @@ export function SolidBagIcon({ className }: { className?: string }) {
   );
 }
 
+function triggerFlipBoard(container: HTMLElement | null) {
+  if (!container) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const chars = container.querySelectorAll<HTMLElement>("[data-flip-char]");
+  if (chars.length === 0) return;
+
+  gsap.killTweensOf(chars);
+  gsap.fromTo(
+    chars,
+    {
+      rotationX: -90,
+      opacity: 0,
+      transformOrigin: "50% 0%",
+      transformPerspective: 600,
+    },
+    {
+      rotationX: 0,
+      opacity: 1,
+      stagger: { each: 0.1, from: "start" },
+      duration: 0.3,
+      ease: "power2.out",
+      force3D: true,
+    }
+  );
+}
+
+function FlipBoardText({ text }: { text: string }) {
+  return (
+    <span className="inline-flex">
+      {text.split("").map((char, index) => (
+        <span
+          key={`${text}-${index}`}
+          data-flip-char
+          className="inline-block will-change-transform"
+        >
+          {char === " " ? "\u00A0" : char}
+        </span>
+      ))}
+    </span>
+  );
+}
+
 function BagCircleButton({
   totalCount,
   isActive,
@@ -119,6 +161,7 @@ function MenuToggleButton({
       <button
         ref={pillRef}
         type="button"
+        onMouseEnter={() => triggerFlipBoard(pillRef.current)}
         onClick={() => {
           animateButtonPress(pillRef.current);
           onToggle();
@@ -136,7 +179,7 @@ function MenuToggleButton({
               : "border-primary bg-white-lilac text-primary"
           }`}
         >
-          {open ? "Close" : "Menu"}
+          <FlipBoardText text={open ? "Close" : "Menu"} />
         </span>
       </button>
 
@@ -352,28 +395,21 @@ export function Navbar() {
                       href={item.href}
                       prefetch={false}
                       tabIndex={menuOpen ? 0 : -1}
-                      onMouseEnter={() => prefetch(item.href)}
+                      onMouseEnter={(e) => {
+                        prefetch(item.href);
+                        triggerFlipBoard(e.currentTarget);
+                      }}
                       onTouchStart={() => prefetch(item.href)}
                       onPointerDown={(e) => animateButtonSquash(e.currentTarget)}
                       onPointerCancel={(e) => animateButtonRelease(e.currentTarget)}
                       onClick={(e) => handleOverlayNavigate(e, item.href)}
-                      className={`inline-flex items-center gap-3 font-primary text-[clamp(3.25rem,8.5vw,7rem)] leading-[0.9] tracking-[0.02em] uppercase select-none touch-manipulation transition-colors duration-300 ${
+                      className={`inline-flex items-center font-primary text-[clamp(3.25rem,8.5vw,7rem)] leading-[0.9] tracking-[0.02em] uppercase select-none touch-manipulation transition-colors duration-300 ${
                         isActive
                           ? "text-secondary"
                           : "text-border hover:text-surface"
                       }`}
                     >
-                      <span>{item.label}</span>
-                      {isActive ? (
-                        <svg
-                          viewBox="0 0 16 16"
-                          aria-hidden="true"
-                          className="h-4 w-4 text-secondary sm:h-5 sm:w-5"
-                          fill="currentColor"
-                        >
-                          <path d="M8 1L15 8L8 15L1 8Z" />
-                        </svg>
-                      ) : null}
+                      <FlipBoardText text={item.label} />
                     </Link>
                   </div>
                 </li>
