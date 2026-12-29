@@ -13,6 +13,7 @@ import { createPortal } from "react-dom";
 import { usePathname, useRouter } from "next/navigation";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
+import { EASE_SMOOTH } from "@/lib/ease";
 
 gsap.registerPlugin(useGSAP);
 
@@ -77,11 +78,10 @@ export function PageTransitionProvider({
   const getMaxRadius = () =>
     Math.ceil(Math.hypot(window.innerWidth, window.innerHeight)) * 1.2;
 
-  // Initial load 2-color circle-ripple preloader
+  // Initial load 2-color circle-ripple preloader: wait for page + fonts load, then reveal slowly with cubic-bezier(0.32, 0.72, 0, 1)
   useGSAP(
     () => {
       if (!mounted || initialPlayedRef.current) return;
-      initialPlayedRef.current = true;
 
       const panel = panelRef.current;
       const l1 = layer1Ref.current;
@@ -93,6 +93,7 @@ export function PageTransitionProvider({
       ).matches;
 
       if (prefersReducedMotion) {
+        initialPlayedRef.current = true;
         setPreloaderActive(false);
         return;
       }
@@ -113,38 +114,69 @@ export function PageTransitionProvider({
       panel.style.maskImage = initialMask;
       panel.style.webkitMaskImage = initialMask;
 
-      const tl = gsap.timeline({
-        onComplete: () => {
-          setPreloaderActive(false);
-        },
-      });
+      let cancelled = false;
 
-      tl.to(
-        l2,
-        {
-          clipPath: `circle(${maxRadius}px at 50% 0px)`,
-          WebkitClipPath: `circle(${maxRadius}px at 50% 0px)`,
-          duration: 0.85,
-          ease: "power3.inOut",
-        },
-        0.05
-      );
+      const startReveal = () => {
+        if (cancelled || initialPlayedRef.current) return;
+        initialPlayedRef.current = true;
 
-      const holeObj = { value: 0 };
-      tl.to(
-        holeObj,
-        {
-          value: maxRadius,
-          duration: 0.85,
-          ease: "power3.inOut",
-          onUpdate: () => {
-            const maskStr = `radial-gradient(circle at 50% 0px, transparent ${holeObj.value}px, #000 ${holeObj.value + 1}px)`;
-            panel.style.maskImage = maskStr;
-            panel.style.webkitMaskImage = maskStr;
+        const tl = gsap.timeline({
+          onComplete: () => {
+            setPreloaderActive(false);
           },
-        },
-        "-=0.58"
-      );
+        });
+
+        tl.to(
+          l2,
+          {
+            clipPath: `circle(${maxRadius}px at 50% 0px)`,
+            WebkitClipPath: `circle(${maxRadius}px at 50% 0px)`,
+            duration: 1.25,
+            ease: EASE_SMOOTH,
+          },
+          0.12
+        );
+
+        const holeObj = { value: 0 };
+        tl.to(
+          holeObj,
+          {
+            value: maxRadius,
+            duration: 1.25,
+            ease: EASE_SMOOTH,
+            onUpdate: () => {
+              const maskStr = `radial-gradient(circle at 50% 0px, transparent ${holeObj.value}px, #000 ${holeObj.value + 1}px)`;
+              panel.style.maskImage = maskStr;
+              panel.style.webkitMaskImage = maskStr;
+            },
+          },
+          "-=0.82"
+        );
+      };
+
+      const waitForLoad = async () => {
+        if (document.readyState !== "complete") {
+          await new Promise<void>((resolve) => {
+            const onLoad = () => {
+              window.removeEventListener("load", onLoad);
+              resolve();
+            };
+            window.addEventListener("load", onLoad, { once: true });
+          });
+        }
+        if (document.fonts?.ready) {
+          await document.fonts.ready;
+        }
+        requestAnimationFrame(() => startReveal());
+      };
+
+      const safetyTimer = window.setTimeout(startReveal, 3000);
+      void waitForLoad().finally(() => window.clearTimeout(safetyTimer));
+
+      return () => {
+        cancelled = true;
+        window.clearTimeout(safetyTimer);
+      };
     },
     { scope: overlayRef, dependencies: [mounted] }
   );
