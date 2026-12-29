@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Menu, X } from "lucide-react";
 import {
   animateButtonPress,
   animateButtonRelease,
@@ -20,7 +20,7 @@ gsap.registerPlugin(useGSAP);
 
 const NAV_LINKS = [
   { label: "Home", href: "/", indentClass: "md:pl-0" },
-  { label: "Menu", href: "/menu", indentClass: "md:pl-[18%]" },
+  { label: "Products", href: "/menu", indentClass: "md:pl-[18%]" },
   { label: "About", href: "/about", indentClass: "md:pl-[34%]" },
   { label: "Contact", href: "/contact", indentClass: "md:pl-[50%]" },
 ] as const;
@@ -50,6 +50,7 @@ export function SolidBagIcon({ className }: { className?: string }) {
 function triggerFlipBoard(container: HTMLElement | null) {
   if (!container) return;
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
   const chars = container.querySelectorAll<HTMLElement>("[data-flip-char]");
   if (chars.length === 0) return;
 
@@ -501,11 +502,21 @@ export function Navbar() {
       <div className="pointer-events-none fixed right-0 bottom-[max(1rem,env(safe-area-inset-bottom))] left-0 z-50 xl:hidden">
         <div className="site-grid">
           <div className="col-span-4 flex items-center justify-between md:col-span-8 lg:col-span-12">
-            <MenuToggleButton
-              open={menuOpen}
-              onToggle={() => setMenuOpen((prev) => !prev)}
-              className="shadow-[2px_8px_12px_oklch(29.76%_0.1063_308.03/0.08)]"
-            />
+            <Button
+              type="button"
+              variant={menuOpen ? "surface" : "surface"}
+              size="icon"
+              onClick={() => setMenuOpen((prev) => !prev)}
+              aria-label={menuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={menuOpen}
+              className="pointer-events-auto h-11 w-11 border-[1.5px] border-primary shadow-[2px_8px_12px_oklch(29.76%_0.1063_308.03/0.08)]"
+            >
+              {menuOpen ? (
+                <X className="h-5 w-5 text-primary sm:h-6 sm:w-6" strokeWidth={2.5} aria-hidden="true" />
+              ) : (
+                <Menu className="h-5 w-5 text-primary sm:h-6 sm:w-6" strokeWidth={2.5} aria-hidden="true" />
+              )}
+            </Button>
 
             <BagCircleButton
               totalCount={totalCount}

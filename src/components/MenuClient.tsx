@@ -143,7 +143,7 @@ export function MenuClient() {
         {/* Page Heading */}
         <div className="col-span-4 flex flex-col items-center text-center md:col-span-8 lg:col-span-12">
           <h1 className="w-full text-center font-primary text-[clamp(4rem,14vw,11.5rem)] leading-[0.86] tracking-[0.02em] text-primary uppercase">
-            Our <span className="text-border">Menu</span>
+            Our <span className="text-border">Products</span>
           </h1>
           <p className="mt-4 max-w-xl font-secondary text-sm leading-relaxed text-primary/75 sm:text-base">
             100% eggless, small-batch cookies, brownies, brookies, Korean cream cheese

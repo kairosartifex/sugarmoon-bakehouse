@@ -20,7 +20,7 @@ const FOOTER_WAVE_PATH = buildOrganicWavePath(BASE_ORGANIC_POINTS, 1440, 160, tr
 
 const NAV_LINKS = [
   { label: "Home", href: "/" },
-  { label: "Menu", href: "/menu" },
+  { label: "Products", href: "/menu" },
   { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },
 ] as const;
