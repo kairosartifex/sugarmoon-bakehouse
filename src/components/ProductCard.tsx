@@ -150,7 +150,7 @@ export function ProductCard({
           <h3 className="font-primary text-2xl leading-tight tracking-wide text-primary uppercase sm:text-[28px]">
             {item.name}
           </h3>
-          <span className="shrink-0 whitespace-nowrap font-secondary text-lg font-medium tracking-normal text-primary sm:text-xl">
+          <span className="shrink-0 whitespace-nowrap font-primary text-2xl leading-tight tracking-wide text-primary sm:text-[28px]">
             {item.price}
           </span>
         </div>
