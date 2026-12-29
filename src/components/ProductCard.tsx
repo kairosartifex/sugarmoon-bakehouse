@@ -45,10 +45,10 @@ export function ProductCard({
       onClick={onToggleActive}
       className="group relative flex flex-col justify-between rounded-2xl border-[1.5px] border-grape-violet bg-white p-5 sm:p-6"
     >
-      {/* Top-Right Add (+) / Inline Quantity Stepper */}
+      {/* Top-Right Bag / Inline Quantity Stepper */}
       <div className="relative flex min-h-11 items-center justify-end">
         <div
-          className={`transition-[opacity,transform] duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] will-change-transform ${
+          className={`transition-[opacity,transform] duration-400 ease-[cubic-bezier(0.32,0.72,0,1)] will-change-transform ${
             qty === 0
               ? "pointer-events-auto scale-100 opacity-100"
               : "pointer-events-none scale-75 opacity-0"
@@ -63,7 +63,7 @@ export function ProductCard({
             aria-label={`Add ${item.name} to bag`}
             onClick={(e) => {
               e.stopPropagation();
-              window.setTimeout(() => onUpdateQty(1), 180);
+              onUpdateQty(1);
             }}
           >
             <Plus className="h-5 w-5 stroke-[2.75] text-white-lilac" aria-hidden="true" />
@@ -73,10 +73,10 @@ export function ProductCard({
         <div
           onClick={(e) => e.stopPropagation()}
           aria-hidden={qty === 0}
-          className={`absolute top-1/2 right-0 inline-flex origin-right -translate-y-1/2 items-center gap-1.5 transition-[opacity,transform] duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] will-change-transform ${
+          className={`absolute top-1/2 right-0 inline-flex origin-right -translate-y-1/2 items-center gap-1.5 transition-[opacity,transform] duration-450 ease-[cubic-bezier(0.32,0.72,0,1)] will-change-transform ${
             qty > 0
               ? "pointer-events-auto translate-x-0 scale-100 opacity-100"
-              : "pointer-events-none translate-x-4 scale-75 opacity-0"
+              : "pointer-events-none translate-x-3 scale-75 opacity-0"
           }`}
         >
           <Button
@@ -85,13 +85,7 @@ export function ProductCard({
             size="icon"
             tabIndex={qty > 0 ? 0 : -1}
             aria-label={`Decrease ${item.name} quantity`}
-            onClick={() => {
-              if (qty === 1) {
-                window.setTimeout(() => onUpdateQty(-1), 140);
-              } else {
-                onUpdateQty(-1);
-              }
-            }}
+            onClick={() => onUpdateQty(-1)}
             className="h-10 w-10 sm:h-11 sm:w-11"
           >
             <Minus className="h-4 w-4 stroke-[2.75] text-primary" aria-hidden="true" />
