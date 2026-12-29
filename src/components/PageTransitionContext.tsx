@@ -60,7 +60,6 @@ export function PageTransitionProvider({
   );
 
   const [preloaderActive, setPreloaderActive] = useState(true);
-  const [routeTransitionActive, setRouteTransitionActive] = useState(false);
   const [pendingNav, setPendingNav] = useState<{
     from: string;
     target: string;
@@ -73,20 +72,8 @@ export function PageTransitionProvider({
   const panelRef = useRef<HTMLDivElement>(null);
   const layer1Ref = useRef<HTMLDivElement>(null);
   const layer2Ref = useRef<HTMLDivElement>(null);
-
-  const curtainRef = useRef<HTMLDivElement>(null);
-  const topCurveRef = useRef<SVGSVGElement>(null);
-  const bottomCurveRef = useRef<SVGSVGElement>(null);
-
-  const safetyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const delayTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const initialPlayedRef = useRef(false);
-  const phaseRef = useRef<"idle" | "covering" | "waiting" | "revealing">("idle");
-  const targetPathRef = useRef<string | null>(null);
-  const pathnameRef = useRef(pathname);
-
-  useEffect(() => {
-    pathnameRef.current = pathname;
-  }, [pathname]);
 
   const getMaxRadius = () =>
     Math.ceil(Math.hypot(window.innerWidth, window.innerHeight)) * 1.2;
@@ -144,7 +131,7 @@ export function PageTransitionProvider({
           {
             clipPath: `circle(${maxRadius}px at 50% 0px)`,
             WebkitClipPath: `circle(${maxRadius}px at 50% 0px)`,
-            duration: 1.4,
+            duration: 1.25,
             ease: EASE_SMOOTH,
           },
           0.12
@@ -155,7 +142,7 @@ export function PageTransitionProvider({
           holeObj,
           {
             value: maxRadius,
-            duration: 1.4,
+            duration: 1.25,
             ease: EASE_SMOOTH,
             onUpdate: () => {
               const maskStr = `radial-gradient(circle at 50% 0px, transparent ${holeObj.value}px, #000 ${holeObj.value + 1}px)`;
@@ -163,7 +150,7 @@ export function PageTransitionProvider({
               panel.style.webkitMaskImage = maskStr;
             },
           },
-          "-=0.9"
+          "-=0.82"
         );
       };
 
@@ -194,91 +181,9 @@ export function PageTransitionProvider({
     { scope: overlayRef, dependencies: [mounted] }
   );
 
-  const playReveal = useCallback(() => {
-    const curtain = curtainRef.current;
-    const topCurve = topCurveRef.current;
-    const bottomCurve = bottomCurveRef.current;
-
-    if (!curtain) {
-      phaseRef.current = "idle";
-      targetPathRef.current = null;
-      setRouteTransitionActive(false);
-      setPendingNav(null);
-      return;
-    }
-
-    if (safetyTimerRef.current) {
-      clearTimeout(safetyTimerRef.current);
-      safetyTimerRef.current = null;
-    }
-
-    phaseRef.current = "revealing";
-    gsap.killTweensOf(curtain);
-    if (topCurve) gsap.killTweensOf(topCurve);
-    if (bottomCurve) gsap.killTweensOf(bottomCurve);
-
-    if (topCurve) gsap.set(topCurve, { scaleY: 0 });
-    if (bottomCurve) {
-      gsap.fromTo(
-        bottomCurve,
-        { scaleY: 0 },
-        {
-          scaleY: 1,
-          duration: 0.85,
-          ease: EASE_SMOOTH,
-          force3D: true,
-        }
-      );
-    }
-
-    gsap.to(curtain, {
-      yPercent: -120,
-      duration: 1.15,
-      ease: EASE_SMOOTH,
-      force3D: true,
-      onComplete: () => {
-        phaseRef.current = "idle";
-        targetPathRef.current = null;
-        setRouteTransitionActive(false);
-        setPendingNav(null);
-      },
-    });
-  }, []);
-
-  // Once the new route has rendered in the background, wait for fonts + paint, then slowly reveal
-  useEffect(() => {
-    if (phaseRef.current !== "waiting") return;
-    if (targetPathRef.current && pathname !== targetPathRef.current) return;
-
-    let cancelled = false;
-
-    const settleAndReveal = async () => {
-      if (document.fonts?.ready) {
-        await document.fonts.ready;
-      }
-      if (cancelled) return;
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          if (cancelled) return;
-          window.setTimeout(() => {
-            if (!cancelled && phaseRef.current === "waiting") {
-              playReveal();
-            }
-          }, 120);
-        });
-      });
-    };
-
-    void settleAndReveal();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [pathname, playReveal]);
-
   useEffect(() => {
     return () => {
-      if (safetyTimerRef.current) clearTimeout(safetyTimerRef.current);
+      if (delayTimerRef.current) clearTimeout(delayTimerRef.current);
     };
   }, []);
 
@@ -293,7 +198,7 @@ export function PageTransitionProvider({
 
   const navigate = useCallback(
     (href: string, options?: NavigateOptions) => {
-      if (href === pathname || phaseRef.current !== "idle") return;
+      if (href === pathname) return;
 
       const prefersReducedMotion = window.matchMedia(
         "(prefers-reduced-motion: reduce)"
@@ -304,135 +209,24 @@ export function PageTransitionProvider({
         return;
       }
 
-      const curtain = curtainRef.current;
-      const topCurve = topCurveRef.current;
-      const bottomCurve = bottomCurveRef.current;
-
       router.prefetch(href);
       setPendingNav({ from: pathname, target: href });
 
-      if (!curtain) {
+      const delayMs = options?.delayMs ?? 150;
+      if (delayTimerRef.current) clearTimeout(delayTimerRef.current);
+
+      delayTimerRef.current = setTimeout(() => {
         router.push(href);
-        return;
-      }
-
-      phaseRef.current = "covering";
-      targetPathRef.current = href.split("?")[0].split("#")[0] || "/";
-      setRouteTransitionActive(true);
-
-      const startDelaySec = (options?.delayMs ?? 0) / 1000;
-
-      gsap.killTweensOf(curtain);
-      if (topCurve) gsap.killTweensOf(topCurve);
-      if (bottomCurve) gsap.killTweensOf(bottomCurve);
-
-      gsap.set(curtain, { yPercent: 120, autoAlpha: 1 });
-      if (topCurve) gsap.set(topCurve, { scaleY: 1 });
-      if (bottomCurve) gsap.set(bottomCurve, { scaleY: 0 });
-
-      if (topCurve) {
-        gsap.to(topCurve, {
-          scaleY: 0,
-          duration: 0.9,
-          delay: startDelaySec,
-          ease: EASE_SMOOTH,
-          force3D: true,
-        });
-      }
-
-      gsap.to(curtain, {
-        yPercent: 0,
-        duration: 0.9,
-        delay: startDelaySec,
-        ease: EASE_SMOOTH,
-        force3D: true,
-        onComplete: () => {
-          phaseRef.current = "waiting";
-          router.push(href);
-
-          if (safetyTimerRef.current) clearTimeout(safetyTimerRef.current);
-          safetyTimerRef.current = setTimeout(() => {
-            if (phaseRef.current === "waiting") {
-              playReveal();
-            }
-          }, 2600);
-        },
-      });
+      }, delayMs);
     },
-    [pathname, playReveal, router]
+    [pathname, router]
   );
 
   return (
     <PageTransitionContext.Provider
-      value={{
-        navigate,
-        prefetch,
-        isTransitioning: routeTransitionActive,
-        pendingPath,
-      }}
+      value={{ navigate, prefetch, isTransitioning: false, pendingPath }}
     >
       {children}
-
-      {/* Route Page Transition Curtain (Grape Violet with morphing curves) */}
-      {mounted &&
-        typeof document !== "undefined" &&
-        createPortal(
-          <div
-            ref={curtainRef}
-            aria-hidden="true"
-            style={{
-              position: "fixed",
-              inset: 0,
-              width: "100vw",
-              height: "100vh",
-              zIndex: 999990,
-              backgroundColor: COLOR_1,
-              pointerEvents: routeTransitionActive ? "auto" : "none",
-              visibility: routeTransitionActive ? "visible" : "hidden",
-              transform: "translate3d(0, 120%, 0)",
-              willChange: "transform",
-            }}
-          >
-            {/* Top sweeping curve while sliding up to cover */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 -top-14 h-14 overflow-hidden leading-none sm:-top-20 sm:h-20 md:-top-24 md:h-24 lg:-top-28 lg:h-28"
-            >
-              <svg
-                ref={topCurveRef}
-                viewBox="0 0 1440 120"
-                preserveAspectRatio="none"
-                className="block h-full w-full origin-bottom will-change-transform"
-              >
-                <path
-                  d="M0,120 Q720,-40 1440,120 L1440,121 L0,121 Z"
-                  fill="var(--grape-violet)"
-                />
-              </svg>
-            </div>
-
-            {/* Bottom sweeping curve while sliding up to reveal */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 -bottom-14 h-14 overflow-hidden leading-none sm:-bottom-20 sm:h-20 md:-bottom-24 md:h-24 lg:-bottom-28 lg:h-28"
-            >
-              <svg
-                ref={bottomCurveRef}
-                viewBox="0 0 1440 120"
-                preserveAspectRatio="none"
-                className="block h-full w-full origin-top will-change-transform"
-              >
-                <path
-                  d="M0,0 Q720,160 1440,0 L1440,-1 L0,-1 Z"
-                  fill="var(--grape-violet)"
-                />
-              </svg>
-            </div>
-          </div>,
-          document.body
-        )}
-
-      {/* Initial Load 2-Color Circle-Ripple Preloader */}
       {mounted &&
         preloaderActive &&
         typeof document !== "undefined" &&

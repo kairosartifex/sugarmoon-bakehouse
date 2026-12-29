@@ -344,11 +344,12 @@ export function Navbar() {
       !e.altKey
     ) {
       e.preventDefault();
-      navigate(href, { delayMs: 0 });
+      // Slide the menu overlay up from bottom to top in sync with the page transition
       if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
       closeTimerRef.current = setTimeout(() => {
         setMenuOpen(false);
-      }, 550);
+      }, 160);
+      navigate(href, { delayMs: 420 });
     }
   };
 
@@ -470,15 +471,7 @@ export function Navbar() {
             <Button
               href="/"
               variant="ghost"
-              delayMs={0}
-              onClick={() => {
-                if (menuOpen) {
-                  if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
-                  closeTimerRef.current = setTimeout(() => {
-                    setMenuOpen(false);
-                  }, 550);
-                }
-              }}
+              onClick={() => setMenuOpen(false)}
               className={`h-auto whitespace-nowrap px-3 py-1 font-primary text-3xl tracking-wide uppercase transition-colors duration-300 sm:text-4xl xl:text-[40px] ${
                 menuOpen ? "text-surface" : "text-primary"
               }`}
@@ -497,14 +490,7 @@ export function Navbar() {
                   totalCount={totalCount}
                   isActive={currentPath === "/bag"}
                   invertOnOpen={menuOpen}
-                  onClick={() => {
-                    if (menuOpen) {
-                      if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
-                      closeTimerRef.current = setTimeout(() => {
-                        setMenuOpen(false);
-                      }, 550);
-                    }
-                  }}
+                  onClick={() => setMenuOpen(false)}
                 />
               }
             />
@@ -536,14 +522,7 @@ export function Navbar() {
               totalCount={totalCount}
               isActive={currentPath === "/bag"}
               invertOnOpen={menuOpen}
-              onClick={() => {
-                if (menuOpen) {
-                  if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
-                  closeTimerRef.current = setTimeout(() => {
-                    setMenuOpen(false);
-                  }, 550);
-                }
-              }}
+              onClick={() => setMenuOpen(false)}
               sizeClass="h-11 w-11 shadow-[2px_8px_12px_oklch(29.76%_0.1063_308.03/0.08)]"
               extraClass="pointer-events-auto"
             />
