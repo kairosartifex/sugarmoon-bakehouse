@@ -1,10 +1,17 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
-import { Menu, X } from "lucide-react";
+import { ArrowUpRight, X } from "lucide-react";
+import {
+  animateButtonPress,
+  animateButtonRelease,
+  animateButtonSquash,
+} from "@/lib/buttonMotion";
+import { EASE_SMOOTH } from "@/lib/ease";
 import { Button } from "./Button";
 import { useCart } from "./CartContext";
 import { usePageTransition } from "./PageTransitionContext";
@@ -12,11 +19,11 @@ import { usePageTransition } from "./PageTransitionContext";
 gsap.registerPlugin(useGSAP);
 
 const NAV_LINKS = [
-  { label: "Home", href: "/" },
-  { label: "Menu", href: "/menu" },
-  { label: "About", href: "/about" },
-  { label: "Contact", href: "/contact" },
-];
+  { label: "Home", href: "/", indentClass: "md:pl-0" },
+  { label: "Menu", href: "/menu", indentClass: "md:pl-[18%]" },
+  { label: "About", href: "/about", indentClass: "md:pl-[34%]" },
+  { label: "Contact", href: "/contact", indentClass: "md:pl-[50%]" },
+] as const;
 
 export function SolidBagIcon({ className }: { className?: string }) {
   return (
@@ -43,66 +50,156 @@ export function SolidBagIcon({ className }: { className?: string }) {
   );
 }
 
+function MenuToggleButton({
+  open,
+  onToggle,
+  className = "",
+}: {
+  open: boolean;
+  onToggle: () => void;
+  className?: string;
+}) {
+  const pillRef = useRef<HTMLButtonElement>(null);
+
+  return (
+    <button
+      ref={pillRef}
+      type="button"
+      onClick={() => {
+        animateButtonPress(pillRef.current);
+        onToggle();
+      }}
+      onPointerDown={() => animateButtonSquash(pillRef.current)}
+      onPointerCancel={() => animateButtonRelease(pillRef.current)}
+      aria-label={open ? "Close menu" : "Open menu"}
+      aria-expanded={open}
+      className={`pointer-events-auto inline-flex items-center gap-1.5 select-none touch-manipulation ${className}`}
+    >
+      <span
+        className={`inline-flex h-10 items-center justify-center rounded-full border-[1.5px] px-5 font-primary text-lg tracking-wide uppercase transition-colors duration-300 sm:h-11 sm:px-6 sm:text-xl ${
+          open
+            ? "border-surface/75 bg-transparent text-surface"
+            : "border-primary bg-white-lilac text-primary"
+        }`}
+      >
+        {open ? "Close" : "Menu"}
+      </span>
+      <span
+        aria-hidden="true"
+        className={`inline-flex h-10 w-10 items-center justify-center rounded-full transition-colors duration-300 sm:h-11 sm:w-11 ${
+          open
+            ? "bg-white-lilac text-primary"
+            : "border-[1.5px] border-primary bg-secondary text-primary"
+        }`}
+      >
+        {open ? (
+          <X className="h-4 w-4 sm:h-5 sm:w-5" strokeWidth={2.5} />
+        ) : (
+          <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="currentColor">
+            <path d="M8 1L15 8L8 15L1 8Z" />
+          </svg>
+        )}
+      </span>
+    </button>
+  );
+}
+
 export function Navbar() {
   const pathname = usePathname();
-  const { pendingPath } = usePageTransition();
+  const { pendingPath, navigate, prefetch } = usePageTransition();
   const { totalCount } = useCart();
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   const currentPath = pendingPath ?? pathname;
   const activeLabel =
     NAV_LINKS.find((item) => item.href === currentPath)?.label ?? null;
 
-  const dockScopeRef = useRef<HTMLDivElement>(null);
-  const mobileDrawerRef = useRef<HTMLDivElement>(null);
-  const hasMountedDrawer = useRef(false);
+  const overlayRef = useRef<HTMLDivElement>(null);
+  const hasMountedOverlay = useRef(false);
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useGSAP(
     () => {
-      const drawer = mobileDrawerRef.current;
-      if (!drawer) return;
+      const overlay = overlayRef.current;
+      if (!overlay) return;
 
       const prefersReducedMotion = window.matchMedia(
         "(prefers-reduced-motion: reduce)"
       ).matches;
 
-      if (!hasMountedDrawer.current) {
-        hasMountedDrawer.current = true;
-        gsap.set(drawer, { y: 16, scale: 0.94, opacity: 0 });
+      if (!hasMountedOverlay.current) {
+        hasMountedOverlay.current = true;
+        gsap.set(overlay, {
+          clipPath: "circle(0% at 92% 6%)",
+          WebkitClipPath: "circle(0% at 92% 6%)",
+          autoAlpha: 0,
+        });
         return;
       }
 
-      gsap.killTweensOf(drawer);
+      gsap.killTweensOf(overlay);
+      const rows = gsap.utils.toArray<HTMLElement>("[data-menu-row]", overlay);
+      const meta = gsap.utils.toArray<HTMLElement>("[data-menu-meta]", overlay);
+      gsap.killTweensOf([...rows, ...meta]);
 
       if (prefersReducedMotion) {
-        gsap.set(drawer, {
-          y: 0,
-          scale: 1,
-          opacity: mobileOpen ? 1 : 0,
+        gsap.set(overlay, {
+          clipPath: menuOpen ? "circle(150% at 92% 6%)" : "circle(0% at 92% 6%)",
+          WebkitClipPath: menuOpen
+            ? "circle(150% at 92% 6%)"
+            : "circle(0% at 92% 6%)",
+          autoAlpha: menuOpen ? 1 : 0,
         });
+        gsap.set([...rows, ...meta], { y: 0, opacity: menuOpen ? 1 : 0 });
         return;
       }
 
-      if (mobileOpen) {
-        gsap.to(drawer, {
-          y: 0,
-          scale: 1,
-          opacity: 1,
-          duration: 0.45,
-          ease: "back.out(1.5)",
+      if (menuOpen) {
+        gsap.set(overlay, { autoAlpha: 1 });
+        gsap.to(overlay, {
+          clipPath: "circle(150% at 92% 6%)",
+          WebkitClipPath: "circle(150% at 92% 6%)",
+          duration: 0.65,
+          ease: EASE_SMOOTH,
         });
+        gsap.fromTo(
+          rows,
+          { y: 28, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.55,
+            stagger: 0.06,
+            delay: 0.16,
+            ease: EASE_SMOOTH,
+            force3D: true,
+          }
+        );
+        gsap.fromTo(
+          meta,
+          { y: 16, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.45,
+            delay: 0.32,
+            ease: EASE_SMOOTH,
+            force3D: true,
+          }
+        );
       } else {
-        gsap.to(drawer, {
-          y: 14,
-          scale: 0.95,
-          opacity: 0,
-          duration: 0.22,
-          ease: "power2.in",
+        gsap.to(overlay, {
+          clipPath: "circle(0% at 92% 6%)",
+          WebkitClipPath: "circle(0% at 92% 6%)",
+          duration: 0.45,
+          ease: EASE_SMOOTH,
+          onComplete: () => {
+            gsap.set(overlay, { autoAlpha: 0 });
+          },
         });
       }
     },
-    { scope: dockScopeRef, dependencies: [mobileOpen] }
+    { scope: overlayRef, dependencies: [menuOpen] }
   );
 
   useEffect(() => {
@@ -112,79 +209,163 @@ export function Navbar() {
   }, []);
 
   useEffect(() => {
-    if (!mobileOpen) return;
+    if (!menuOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMobileOpen(false);
-    };
-    const handlePointerDown = (e: PointerEvent) => {
-      if (
-        dockScopeRef.current &&
-        e.target instanceof Node &&
-        !dockScopeRef.current.contains(e.target)
-      ) {
-        setMobileOpen(false);
-      }
+      if (e.key === "Escape") setMenuOpen(false);
     };
     window.addEventListener("keydown", handleKeyDown);
-    window.addEventListener("pointerdown", handlePointerDown);
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-      window.removeEventListener("pointerdown", handlePointerDown);
-    };
-  }, [mobileOpen]);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [menuOpen]);
+
+  const handleOverlayNavigate = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    href: string
+  ) => {
+    animateButtonPress(e.currentTarget);
+    if (
+      href.startsWith("/") &&
+      !e.metaKey &&
+      !e.ctrlKey &&
+      !e.shiftKey &&
+      !e.altKey
+    ) {
+      e.preventDefault();
+      navigate(href, { delayMs: 420 });
+      if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = setTimeout(() => {
+        setMenuOpen(false);
+      }, 480);
+    }
+  };
 
   return (
     <>
-      {/* Top Header: Brand only on Mobile/Tablet, Full 3-zone Nav on Desktop */}
+      {/* Full-Screen Staggered Editorial Menu Overlay */}
+      <div
+        ref={overlayRef}
+        aria-hidden={!menuOpen}
+        style={{
+          clipPath: "circle(0% at 92% 6%)",
+          WebkitClipPath: "circle(0% at 92% 6%)",
+        }}
+        className={`fixed inset-0 z-45 flex flex-col justify-between bg-primary px-4 pt-24 pb-24 text-surface opacity-0 sm:px-8 sm:pt-28 lg:px-16 xl:pt-28 xl:pb-12 ${
+          menuOpen ? "pointer-events-auto" : "pointer-events-none"
+        }`}
+      >
+        {/* Staggered Horizontal-Rule Navigation Links */}
+        <nav aria-label="Full screen menu" className="my-auto w-full">
+          <ul className="flex w-full flex-col border-t border-border/25">
+            {NAV_LINKS.map((item) => {
+              const isActive = activeLabel === item.label;
+              return (
+                <li
+                  key={item.href}
+                  data-menu-row
+                  className="border-b border-border/25"
+                >
+                  <div className={`py-2 sm:py-3 ${item.indentClass}`}>
+                    <Link
+                      href={item.href}
+                      prefetch={false}
+                      tabIndex={menuOpen ? 0 : -1}
+                      onMouseEnter={() => prefetch(item.href)}
+                      onTouchStart={() => prefetch(item.href)}
+                      onPointerDown={(e) => animateButtonSquash(e.currentTarget)}
+                      onPointerCancel={(e) => animateButtonRelease(e.currentTarget)}
+                      onClick={(e) => handleOverlayNavigate(e, item.href)}
+                      className={`inline-flex items-center gap-3 font-primary text-[clamp(3.25rem,8.5vw,7rem)] leading-[0.9] tracking-[0.02em] uppercase select-none touch-manipulation transition-colors duration-300 ${
+                        isActive
+                          ? "text-secondary"
+                          : "text-border hover:text-surface"
+                      }`}
+                    >
+                      <span>{item.label}</span>
+                      {isActive ? (
+                        <svg
+                          viewBox="0 0 16 16"
+                          aria-hidden="true"
+                          className="h-4 w-4 text-secondary sm:h-5 sm:w-5"
+                          fill="currentColor"
+                        >
+                          <path d="M8 1L15 8L8 15L1 8Z" />
+                        </svg>
+                      ) : null}
+                    </Link>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+
+        {/* Bottom Utility Links inside Overlay */}
+        <div
+          data-menu-meta
+          className="flex flex-wrap items-center gap-6 font-secondary text-sm text-surface/85 sm:gap-8 sm:text-base"
+        >
+          <Link
+            href="/bag"
+            prefetch={false}
+            tabIndex={menuOpen ? 0 : -1}
+            onMouseEnter={() => prefetch("/bag")}
+            onPointerDown={(e) => animateButtonSquash(e.currentTarget)}
+            onPointerCancel={(e) => animateButtonRelease(e.currentTarget)}
+            onClick={(e) => handleOverlayNavigate(e, "/bag")}
+            className="inline-block py-1 transition-colors hover:text-secondary"
+          >
+            Bag{totalCount > 0 ? ` (${totalCount})` : ""}
+          </Link>
+          <Link
+            href="/faq"
+            prefetch={false}
+            tabIndex={menuOpen ? 0 : -1}
+            onMouseEnter={() => prefetch("/faq")}
+            onPointerDown={(e) => animateButtonSquash(e.currentTarget)}
+            onPointerCancel={(e) => animateButtonRelease(e.currentTarget)}
+            onClick={(e) => handleOverlayNavigate(e, "/faq")}
+            className="inline-block py-1 transition-colors hover:text-secondary"
+          >
+            FAQ
+          </Link>
+          <a
+            href="https://instagram.com/sugarmoon.bakehouse"
+            target="_blank"
+            rel="noopener noreferrer"
+            tabIndex={menuOpen ? 0 : -1}
+            className="inline-flex items-center gap-1 py-1 transition-colors hover:text-secondary"
+          >
+            Instagram
+            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+          </a>
+          <a
+            href="https://wa.me/919930167868"
+            target="_blank"
+            rel="noopener noreferrer"
+            tabIndex={menuOpen ? 0 : -1}
+            className="inline-flex items-center gap-1 py-1 transition-colors hover:text-secondary"
+          >
+            WhatsApp
+            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+          </a>
+        </div>
+      </div>
+
+      {/* Top Header: Cart Left (Desktop), Brand Center, Menu+Dot Right (Desktop) */}
       <header className="pointer-events-none fixed top-0 right-0 left-0 z-50 w-full">
         <nav
           aria-label="Primary Navigation"
           className="site-grid items-center py-5 sm:py-6"
         >
-          {/* Left: Desktop Pill Navigation (1280px+) */}
-          <div className="pointer-events-auto hidden xl:col-span-4 xl:flex">
-            <ul className="inline-flex items-center gap-2">
-              {NAV_LINKS.map((item) => {
-                const isActive = activeLabel === item.label;
-                return (
-                  <li key={item.label}>
-                    <Button
-                      href={item.href}
-                      variant="surface"
-                      size="nav"
-                      aria-current={isActive ? "page" : undefined}
-                      className={`border-[1.5px] ${
-                        isActive ? "border-primary" : "border-transparent"
-                      }`}
-                    >
-                      {item.label}
-                    </Button>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-
-          {/* Center: Brand Wordmark (centered across all breakpoints) */}
-          <div className="pointer-events-auto col-span-4 flex justify-center md:col-span-8 lg:col-span-12 xl:col-span-4">
-            <Button
-              href="/"
-              variant="ghost"
-              className="h-auto whitespace-nowrap px-3 py-1 font-primary text-3xl tracking-wide text-primary uppercase sm:text-4xl xl:text-[40px]"
-            >
-              Sugarmoon
-            </Button>
-          </div>
-
-          {/* Right: Desktop Bag Button (1280px+) */}
-          <div className="pointer-events-auto hidden xl:col-span-4 xl:flex xl:items-center xl:justify-end">
+          {/* Left: Desktop Cart Button (1280px+) */}
+          <div className="pointer-events-auto hidden xl:col-span-4 xl:flex xl:items-center">
             <Button
               href="/bag"
               variant={currentPath === "/bag" ? "primary" : "surface"}
               size="icon"
+              onClick={() => setMenuOpen(false)}
               aria-label={`Shopping bag${totalCount > 0 ? `, ${totalCount} items` : ""}`}
               aria-current={currentPath === "/bag" ? "page" : undefined}
-              className="relative overflow-visible"
+              className="relative overflow-visible border-[1.5px] border-primary"
             >
               <SolidBagIcon className="h-6 w-6" />
               <span
@@ -197,74 +378,40 @@ export function Navbar() {
               </span>
             </Button>
           </div>
+
+          {/* Center: Brand Wordmark (centered across all breakpoints) */}
+          <div className="pointer-events-auto col-span-4 flex justify-center md:col-span-8 lg:col-span-12 xl:col-span-4">
+            <Button
+              href="/"
+              variant="ghost"
+              onClick={() => setMenuOpen(false)}
+              className={`h-auto whitespace-nowrap px-3 py-1 font-primary text-3xl tracking-wide uppercase transition-colors duration-300 sm:text-4xl xl:text-[40px] ${
+                menuOpen ? "text-surface" : "text-primary"
+              }`}
+            >
+              Sugarmoon
+            </Button>
+          </div>
+
+          {/* Right: Desktop Paired Menu Pill + Circle (1280px+) */}
+          <div className="pointer-events-auto hidden xl:col-span-4 xl:flex xl:items-center xl:justify-end">
+            <MenuToggleButton
+              open={menuOpen}
+              onToggle={() => setMenuOpen((prev) => !prev)}
+            />
+          </div>
         </nav>
       </header>
 
       {/* Mobile & Tablet Fixed Bottom Thumb-Zone Dock (< 1280px) */}
-      <div
-        ref={dockScopeRef}
-        className="pointer-events-none fixed right-0 bottom-[max(1rem,env(safe-area-inset-bottom))] left-0 z-40 xl:hidden"
-      >
-        <div className="site-grid relative">
-          {/* Upward Floating Navigation Drawer */}
-          <div
-            ref={mobileDrawerRef}
-            aria-hidden={!mobileOpen}
-            className={`absolute right-0 bottom-full left-0 mb-3 origin-bottom opacity-0 ${
-              mobileOpen ? "pointer-events-auto" : "pointer-events-none"
-            }`}
-          >
-            <div className="site-grid">
-              <div className="col-span-4 rounded-3xl bg-white-lilac p-3 shadow-[2px_8px_12px_oklch(29.76%_0.1063_308.03/0.08)] md:col-span-6 md:col-start-2 md:p-4 lg:col-span-8 lg:col-start-3">
-                <ul className="grid grid-cols-1 gap-2 md:grid-cols-2 md:gap-2">
-                  {NAV_LINKS.map((item) => {
-                    const isActive = activeLabel === item.label;
-                    return (
-                      <li key={item.label}>
-                        <Button
-                          href={item.href}
-                          variant="ghost"
-                          size="mobileNav"
-                          tabIndex={mobileOpen ? 0 : -1}
-                          onClick={() => {
-                            if (closeTimerRef.current) {
-                              clearTimeout(closeTimerRef.current);
-                            }
-                            closeTimerRef.current = setTimeout(() => {
-                              setMobileOpen(false);
-                            }, 480);
-                          }}
-                          aria-current={isActive ? "page" : undefined}
-                          className={`border-[1.5px] bg-plum-violet/20 ${
-                            isActive ? "border-primary" : "border-transparent"
-                          }`}
-                        >
-                          {item.label}
-                        </Button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            </div>
-          </div>
-
-          {/* Bottom Floating Circular Menu & Bag Buttons */}
+      <div className="pointer-events-none fixed right-0 bottom-[max(1rem,env(safe-area-inset-bottom))] left-0 z-50 xl:hidden">
+        <div className="site-grid">
           <div className="col-span-4 flex items-center justify-between md:col-span-8 lg:col-span-12">
-            <Button
-              variant="surface"
-              size="icon"
-              onClick={() => setMobileOpen((prev) => !prev)}
-              aria-label={mobileOpen ? "Close menu" : "Open menu"}
-              aria-expanded={mobileOpen}
-              className="pointer-events-auto h-12 w-12 shadow-[2px_8px_12px_oklch(29.76%_0.1063_308.03/0.08)] sm:h-12 sm:w-12"
-            >
-              {mobileOpen ? (
-                <X className="h-5 w-5 sm:h-6 sm:w-6" strokeWidth={2.5} />
-              ) : (
-                <Menu className="h-5 w-5 sm:h-6 sm:w-6" strokeWidth={2.5} />
-              )}
-            </Button>
+            <MenuToggleButton
+              open={menuOpen}
+              onToggle={() => setMenuOpen((prev) => !prev)}
+              className="shadow-[2px_8px_12px_oklch(29.76%_0.1063_308.03/0.08)]"
+            />
 
             <Button
               href="/bag"
@@ -272,8 +419,8 @@ export function Navbar() {
               size="icon"
               aria-label={`Shopping bag${totalCount > 0 ? `, ${totalCount} items` : ""}`}
               aria-current={currentPath === "/bag" ? "page" : undefined}
-              onClick={() => setMobileOpen(false)}
-              className="pointer-events-auto relative h-12 w-12 overflow-visible shadow-[2px_8px_12px_oklch(29.76%_0.1063_308.03/0.08)] sm:h-12 sm:w-12"
+              onClick={() => setMenuOpen(false)}
+              className="pointer-events-auto relative h-11 w-11 overflow-visible border-[1.5px] border-primary shadow-[2px_8px_12px_oklch(29.76%_0.1063_308.03/0.08)]"
             >
               <SolidBagIcon className="h-5 w-5 sm:h-6 sm:w-6" />
               <span
