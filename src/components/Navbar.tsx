@@ -21,8 +21,8 @@ gsap.registerPlugin(useGSAP);
 const NAV_LINKS = [
   { label: "Home", href: "/", indentClass: "md:pl-0" },
   { label: "Products", href: "/menu", indentClass: "md:pl-[18%]" },
-  { label: "About", href: "/about", indentClass: "md:pl-[34%]" },
-  { label: "Contact", href: "/contact", indentClass: "md:pl-[50%]" },
+  { label: "About", href: "/about", indentClass: "md:pl-[41%]" },
+  { label: "Contact", href: "/contact", indentClass: "md:pl-[59%]" },
 ] as const;
 
 export function SolidBagIcon({ className }: { className?: string }) {
