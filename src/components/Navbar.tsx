@@ -50,54 +50,55 @@ export function SolidBagIcon({ className }: { className?: string }) {
 function MenuToggleButton({
   open,
   onToggle,
+  bagButton,
   className = "",
 }: {
   open: boolean;
   onToggle: () => void;
+  bagButton?: React.ReactNode;
   className?: string;
 }) {
   const pillRef = useRef<HTMLButtonElement>(null);
 
   return (
-    <button
-      ref={pillRef}
-      type="button"
-      onClick={() => {
-        animateButtonPress(pillRef.current);
-        onToggle();
-      }}
-      onPointerDown={() => animateButtonSquash(pillRef.current)}
-      onPointerCancel={() => animateButtonRelease(pillRef.current)}
-      aria-label={open ? "Close menu" : "Open menu"}
-      aria-expanded={open}
-      className={`pointer-events-auto inline-flex items-center gap-1.5 select-none touch-manipulation ${className}`}
-    >
-      <span
-        className={`inline-flex h-10 items-center justify-center rounded-full border-[1.5px] px-5 font-primary text-lg tracking-wide uppercase transition-colors duration-300 sm:h-11 sm:px-6 sm:text-xl ${
-          open
-            ? "border-surface/75 bg-transparent text-surface"
-            : "border-primary bg-white-lilac text-primary"
-        }`}
+    <div className={`pointer-events-auto inline-flex items-center gap-1.5 ${className}`}>
+      <button
+        ref={pillRef}
+        type="button"
+        onClick={() => {
+          animateButtonPress(pillRef.current);
+          onToggle();
+        }}
+        onPointerDown={() => animateButtonSquash(pillRef.current)}
+        onPointerCancel={() => animateButtonRelease(pillRef.current)}
+        aria-label={open ? "Close menu" : "Open menu"}
+        aria-expanded={open}
+        className="inline-flex items-center select-none touch-manipulation"
       >
-        {open ? "Close" : "Menu"}
-      </span>
-      <span
-        aria-hidden="true"
-        className={`inline-flex h-10 w-10 items-center justify-center rounded-full transition-colors duration-300 sm:h-11 sm:w-11 ${
-          open
-            ? "bg-white-lilac text-primary"
-            : "border-[1.5px] border-primary bg-secondary text-primary"
-        }`}
-      >
-        {open ? (
+        <span
+          className={`inline-flex h-10 items-center justify-center rounded-full border-[1.5px] px-5 font-primary text-lg tracking-wide uppercase transition-colors duration-300 sm:h-11 sm:px-6 sm:text-xl ${
+            open
+              ? "border-surface/75 bg-transparent text-surface"
+              : "border-primary bg-white-lilac text-primary"
+          }`}
+        >
+          {open ? "Close" : "Menu"}
+        </span>
+      </button>
+
+      {open ? (
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-label="Close menu"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white-lilac text-primary transition-colors duration-300 sm:h-11 sm:w-11"
+        >
           <X className="h-4 w-4 sm:h-5 sm:w-5" strokeWidth={2.5} />
-        ) : (
-          <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="currentColor">
-            <path d="M8 1L15 8L8 15L1 8Z" />
-          </svg>
-        )}
-      </span>
-    </button>
+        </button>
+      ) : (
+        bagButton ?? null
+      )}
+    </div>
   );
 }
 
@@ -347,34 +348,14 @@ export function Navbar() {
         </div>
       </div>
 
-      {/* Top Header: Cart Left (Desktop), Brand Center, Menu+Dot Right (Desktop) */}
+      {/* Top Header: Brand Center, Menu + Bag Right (Desktop) */}
       <header className="pointer-events-none fixed top-0 right-0 left-0 z-50 w-full">
         <nav
           aria-label="Primary Navigation"
           className="site-grid items-center py-5 sm:py-6"
         >
-          {/* Left: Desktop Cart Button (1280px+) */}
-          <div className="pointer-events-auto hidden xl:col-span-4 xl:flex xl:items-center">
-            <Button
-              href="/bag"
-              variant={currentPath === "/bag" ? "primary" : "surface"}
-              size="icon"
-              onClick={() => setMenuOpen(false)}
-              aria-label={`Shopping bag${totalCount > 0 ? `, ${totalCount} items` : ""}`}
-              aria-current={currentPath === "/bag" ? "page" : undefined}
-              className="relative overflow-visible border-[1.5px] border-primary"
-            >
-              <SolidBagIcon className="h-6 w-6" />
-              <span
-                aria-hidden={totalCount === 0}
-                className={`pointer-events-none absolute -top-1.5 -right-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full border border-primary bg-secondary px-1 font-secondary text-[11px] font-semibold leading-none text-primary tabular-nums transition-[opacity,transform] duration-400 ease-[cubic-bezier(0.32,0.72,0,1)] will-change-transform ${
-                  totalCount > 0 ? "scale-100 opacity-100" : "scale-0 opacity-0"
-                }`}
-              >
-                {totalCount > 99 ? "99+" : totalCount}
-              </span>
-            </Button>
-          </div>
+          {/* Left Spacer (Desktop) */}
+          <div className="hidden xl:col-span-4 xl:block" />
 
           {/* Center: Brand Wordmark (centered across all breakpoints) */}
           <div className="pointer-events-auto col-span-4 flex justify-center md:col-span-8 lg:col-span-12 xl:col-span-4">
@@ -390,11 +371,32 @@ export function Navbar() {
             </Button>
           </div>
 
-          {/* Right: Desktop Paired Menu Pill + Circle (1280px+) */}
+          {/* Right: Desktop Paired Menu Pill + Bag Circle (1280px+) */}
           <div className="pointer-events-auto hidden xl:col-span-4 xl:flex xl:items-center xl:justify-end">
             <MenuToggleButton
               open={menuOpen}
               onToggle={() => setMenuOpen((prev) => !prev)}
+              bagButton={
+                <Button
+                  href="/bag"
+                  variant={currentPath === "/bag" ? "primary" : "secondary"}
+                  size="icon"
+                  onClick={() => setMenuOpen(false)}
+                  aria-label={`Shopping bag${totalCount > 0 ? `, ${totalCount} items` : ""}`}
+                  aria-current={currentPath === "/bag" ? "page" : undefined}
+                  className="relative overflow-visible border-[1.5px] border-primary"
+                >
+                  <SolidBagIcon className="h-5 w-5 sm:h-6 sm:w-6" />
+                  <span
+                    aria-hidden={totalCount === 0}
+                    className={`pointer-events-none absolute -top-1.5 -right-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full border border-primary bg-white-lilac px-1 font-secondary text-[11px] font-semibold leading-none text-primary tabular-nums transition-[opacity,transform] duration-400 ease-[cubic-bezier(0.32,0.72,0,1)] will-change-transform ${
+                      totalCount > 0 ? "scale-100 opacity-100" : "scale-0 opacity-0"
+                    }`}
+                  >
+                    {totalCount > 99 ? "99+" : totalCount}
+                  </span>
+                </Button>
+              }
             />
           </div>
         </nav>
