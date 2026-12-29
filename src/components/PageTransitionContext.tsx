@@ -13,6 +13,7 @@ import { createPortal } from "react-dom";
 import { usePathname, useRouter } from "next/navigation";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
+import { EASE_SMOOTH } from "@/lib/ease";
 
 gsap.registerPlugin(useGSAP);
 
@@ -41,8 +42,6 @@ export function usePageTransition() {
   return ctx;
 }
 
-const COLOR_1 = "oklch(29.76% 0.1063 308.03)"; // Grape Violet
-const COLOR_2 = "oklch(91.60% 0.1793 100.29)"; // #FFE533 Yellow
 const emptySubscribe = () => () => {};
 
 export function PageTransitionProvider({
@@ -64,34 +63,33 @@ export function PageTransitionProvider({
 
   const overlayRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
-  const layer1Ref = useRef<HTMLDivElement>(null);
-  const layer2Ref = useRef<HTMLDivElement>(null);
+  const curveRef = useRef<SVGSVGElement>(null);
   const pendingPathRef = useRef<string | null>(null);
   const delayTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const initialPlayedRef = useRef(false);
 
-  const getMaxRadius = () =>
-    Math.ceil(Math.hypot(window.innerWidth, window.innerHeight)) * 1.2;
-
   const playReveal = useCallback(() => {
     const panel = panelRef.current;
-    const l1 = layer1Ref.current;
-    const l2 = layer2Ref.current;
-    if (!panel || !l1 || !l2) return;
+    const curve = curveRef.current;
+    if (!panel) return;
 
-    const maxRadius = getMaxRadius();
+    gsap.killTweensOf(panel);
+    if (curve) gsap.killTweensOf(curve);
 
-    gsap.set(l1, {
-      clipPath: `circle(${maxRadius}px at 50% 0px)`,
-      WebkitClipPath: `circle(${maxRadius}px at 50% 0px)`,
-    });
-    gsap.set(l2, {
-      clipPath: "circle(0px at 50% 0px)",
-      WebkitClipPath: "circle(0px at 50% 0px)",
-    });
+    if (curve) {
+      gsap.to(curve, {
+        scaleY: 1,
+        duration: 0.5,
+        ease: EASE_SMOOTH,
+        force3D: true,
+      });
+    }
 
-    const holeObj = { value: 0 };
-    const tl = gsap.timeline({
+    gsap.to(panel, {
+      yPercent: -120,
+      duration: 0.68,
+      ease: EASE_SMOOTH,
+      force3D: true,
       onComplete: () => {
         setOverlayActive(false);
         setIsTransitioning(false);
@@ -99,42 +97,17 @@ export function PageTransitionProvider({
         pendingPathRef.current = null;
       },
     });
-
-    tl.to(
-      l2,
-      {
-        clipPath: `circle(${maxRadius}px at 50% 0px)`,
-        WebkitClipPath: `circle(${maxRadius}px at 50% 0px)`,
-        duration: 0.72,
-        ease: "power3.inOut",
-      },
-      0.02
-    ).to(
-      holeObj,
-      {
-        value: maxRadius,
-        duration: 0.72,
-        ease: "power3.inOut",
-        onUpdate: () => {
-          const maskStr = `radial-gradient(circle at 50% 0px, transparent ${holeObj.value}px, #000 ${holeObj.value + 1}px)`;
-          panel.style.maskImage = maskStr;
-          panel.style.webkitMaskImage = maskStr;
-        },
-      },
-      "-=0.48"
-    );
   }, []);
 
-  // Initial load ripple reveal
+  // Initial load curtain reveal (slides up with bottom curve)
   useGSAP(
     () => {
       if (!mounted || initialPlayedRef.current) return;
       initialPlayedRef.current = true;
 
       const panel = panelRef.current;
-      const l1 = layer1Ref.current;
-      const l2 = layer2Ref.current;
-      if (!panel || !l1 || !l2) return;
+      const curve = curveRef.current;
+      if (!panel) return;
 
       const prefersReducedMotion = window.matchMedia(
         "(prefers-reduced-motion: reduce)"
@@ -145,59 +118,34 @@ export function PageTransitionProvider({
         return;
       }
 
-      const maxRadius = getMaxRadius();
+      gsap.set(panel, { yPercent: 0 });
+      if (curve) gsap.set(curve, { scaleY: 0 });
 
-      gsap.set(l1, {
-        clipPath: `circle(${maxRadius}px at 50% 0px)`,
-        WebkitClipPath: `circle(${maxRadius}px at 50% 0px)`,
-      });
-      gsap.set(l2, {
-        clipPath: "circle(0px at 50% 0px)",
-        WebkitClipPath: "circle(0px at 50% 0px)",
-      });
+      if (curve) {
+        gsap.to(curve, {
+          scaleY: 1,
+          duration: 0.55,
+          delay: 0.08,
+          ease: EASE_SMOOTH,
+          force3D: true,
+        });
+      }
 
-      const initialMask =
-        "radial-gradient(circle at 50% 0px, transparent 0px, #000 1px)";
-      panel.style.maskImage = initialMask;
-      panel.style.webkitMaskImage = initialMask;
-
-      const tl = gsap.timeline({
+      gsap.to(panel, {
+        yPercent: -120,
+        duration: 0.72,
+        delay: 0.08,
+        ease: EASE_SMOOTH,
+        force3D: true,
         onComplete: () => {
           setOverlayActive(false);
         },
       });
-
-      tl.to(
-        l2,
-        {
-          clipPath: `circle(${maxRadius}px at 50% 0px)`,
-          WebkitClipPath: `circle(${maxRadius}px at 50% 0px)`,
-          duration: 0.85,
-          ease: "power3.inOut",
-        },
-        0.05
-      );
-
-      const holeObj = { value: 0 };
-      tl.to(
-        holeObj,
-        {
-          value: maxRadius,
-          duration: 0.85,
-          ease: "power3.inOut",
-          onUpdate: () => {
-            const maskStr = `radial-gradient(circle at 50% 0px, transparent ${holeObj.value}px, #000 ${holeObj.value + 1}px)`;
-            panel.style.maskImage = maskStr;
-            panel.style.webkitMaskImage = maskStr;
-          },
-        },
-        "-=0.58"
-      );
     },
     { scope: overlayRef, dependencies: [mounted] }
   );
 
-  // Trigger reveal once Next.js finishes swapping to pendingPathRef
+  // Reveal new page once Next.js finishes swapping to pendingPathRef
   useEffect(() => {
     if (pendingPathRef.current && pathname === pendingPathRef.current) {
       const frame = requestAnimationFrame(() => {
@@ -248,29 +196,36 @@ export function PageTransitionProvider({
 
         requestAnimationFrame(() => {
           const panel = panelRef.current;
-          const l1 = layer1Ref.current;
-          const l2 = layer2Ref.current;
-          if (!panel || !l1 || !l2) {
+          const curve = curveRef.current;
+          if (!panel) {
             router.push(href);
             return;
           }
 
-          const maxRadius = getMaxRadius();
-          panel.style.maskImage =
-            "radial-gradient(circle at 50% 0px, transparent 0px, #000 1px)";
-          panel.style.webkitMaskImage =
-            "radial-gradient(circle at 50% 0px, transparent 0px, #000 1px)";
+          gsap.killTweensOf(panel);
+          if (curve) gsap.killTweensOf(curve);
 
-          gsap.set(l1, {
-            clipPath: `circle(${maxRadius}px at 50% 0px)`,
-            WebkitClipPath: `circle(${maxRadius}px at 50% 0px)`,
-          });
-          gsap.set(l2, {
-            clipPath: "circle(0px at 50% 0px)",
-            WebkitClipPath: "circle(0px at 50% 0px)",
-          });
+          gsap.set(panel, { yPercent: -120 });
+          if (curve) gsap.set(curve, { scaleY: 1 });
 
-          router.push(href);
+          if (curve) {
+            gsap.to(curve, {
+              scaleY: 0,
+              duration: 0.52,
+              ease: EASE_SMOOTH,
+              force3D: true,
+            });
+          }
+
+          gsap.to(panel, {
+            yPercent: 0,
+            duration: 0.55,
+            ease: EASE_SMOOTH,
+            force3D: true,
+            onComplete: () => {
+              router.push(href);
+            },
+          });
         });
       }, delayMs);
     },
@@ -289,49 +244,25 @@ export function PageTransitionProvider({
           <div
             ref={overlayRef}
             aria-hidden="true"
-            style={{
-              position: "fixed",
-              top: 0,
-              left: 0,
-              width: "100vw",
-              height: "100vh",
-              zIndex: 999999,
-              pointerEvents: "none",
-              backgroundColor: "transparent",
-              overflow: "hidden",
-            }}
+            className="pointer-events-none fixed inset-0 z-[999999]"
           >
             <div
               ref={panelRef}
-              style={{
-                position: "absolute",
-                inset: 0,
-                width: "100%",
-                height: "100%",
-                pointerEvents: "none",
-                willChange: "mask-image, -webkit-mask-image",
-              }}
+              className="relative h-full w-full bg-primary will-change-transform"
             >
-              <div
-                ref={layer1Ref}
-                style={{
-                  position: "absolute",
-                  inset: 0,
-                  backgroundColor: COLOR_1,
-                  willChange: "clip-path, -webkit-clip-path",
-                }}
-              />
-              <div
-                ref={layer2Ref}
-                style={{
-                  position: "absolute",
-                  inset: 0,
-                  backgroundColor: COLOR_2,
-                  clipPath: "circle(0px at 50% 0px)",
-                  WebkitClipPath: "circle(0px at 50% 0px)",
-                  willChange: "clip-path, -webkit-clip-path",
-                }}
-              />
+              <div className="pointer-events-none absolute inset-x-0 -bottom-14 h-14 overflow-hidden leading-none sm:-bottom-20 sm:h-20 md:-bottom-24 md:h-24 lg:-bottom-28 lg:h-28">
+                <svg
+                  ref={curveRef}
+                  viewBox="0 0 1440 120"
+                  preserveAspectRatio="none"
+                  className="block h-full w-full origin-top will-change-transform"
+                >
+                  <path
+                    d="M0,0 Q720,160 1440,0 L1440,-1 L0,-1 Z"
+                    fill="var(--grape-violet)"
+                  />
+                </svg>
+              </div>
             </div>
           </div>,
           document.body
